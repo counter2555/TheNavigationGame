@@ -35,3 +35,7 @@ src/
 
 - `.github/workflows/ci.yml` runs all checks and the build on every push and pull request.
 - `.github/workflows/deploy.yml` deploys `main` to GitHub Pages.
+
+## License
+
+[MIT](LICENSE)
