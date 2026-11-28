@@ -1,0 +1,54 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #f4ecd8;
+  color: #2b2a26;
+}
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+}
+svg.chart {
+  width: min(100%, 600px);
+  height: auto;
+  background: #fbf6ea;
+  border: 1px solid #b9a98a;
+  touch-action: none;
+}
+.grid {
+  stroke: #d8ccb2;
+  stroke-width: 0.5;
+}
+.land {
+  fill: #e6cf9c;
+  stroke: #8a7a55;
+}
+.track {
+  stroke: #2b2a26;
+  stroke-dasharray: 4 3;
+}
+.ship {
+  fill: #1f4e79;
+}
+.ruler {
+  stroke: #8a5a2b;
+  stroke-width: 2;
+}
+.handle {
+  fill: #8a5a2b;
+  cursor: grab;
+}
+.panel {
+  min-width: 220px;
+}
+.panel dt {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.panel dd {
+  margin: 0 0 8px;
+  font-variant-numeric: tabular-nums;
+  font-size: 18px;
+}
