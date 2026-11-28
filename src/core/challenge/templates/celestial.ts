@@ -132,8 +132,8 @@ export const simpleLatitude: ChallengeTemplate = {
       disciplines: [body === 'sun' ? 'sun' : 'stars', 'bearings'],
       briefing:
         body === 'sun'
-          ? 'At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line and cross it with the bearing.'
-          : 'Polaris stands almost exactly above the North Pole, so its altitude is your latitude. Draw that latitude as an east–west line and cross it with the bearing.',
+          ? 'At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line (start the pencil on the side scale) and cross it with the bearing.'
+          : 'Polaris stands almost exactly above the North Pole, so its altitude is your latitude. Draw that latitude as an east–west line (start the pencil on the side scale) and cross it with the bearing.',
       time,
       clues: [latClue, brgClue],
       knownPositions: [],
@@ -144,7 +144,7 @@ export const simpleLatitude: ChallengeTemplate = {
         body === 'sun' && latClue.kind === 'noon-sun'
           ? `Latitude = 90° − ${fmtDegMin(latClue.altitude)} ${latClue.declination >= 0 ? '+' : '−'} ${fmtDegMin(Math.abs(latClue.declination))} (${latClue.declination >= 0 ? 'north declination is added' : 'south declination is subtracted'}) = ${latText}N.`
           : `Latitude = altitude of Polaris = ${latText}N.`,
-        `Draw an east–west line at ${latText}N (use the scale on the chart side).`,
+        `Start the pencil on the latitude scale at the side of the chart and slide it to ${latText}N.`,
         `${brgClue.text} Draw the line from the mark on ${formatBearing(bearing + 180)}.`,
         `They cross at ${fmtPos(expert)}.`,
       ],

@@ -65,7 +65,9 @@
 
   type Drag =
     | { kind: 'pan'; x: number; y: number; vbx: number; vby: number }
-    | { kind: 'line' | 'dividers'; a: LatLon; b: LatLon };
+    | { kind: 'line' | 'dividers'; a: LatLon; b: LatLon }
+    /** Pencil started on a border scale: a full parallel of latitude or meridian. */
+    | { kind: 'scale'; axis: 'lat' | 'lon'; a: LatLon; b: LatLon };
   let drag: Drag | null = $state(null);
   let hover: LatLon | null = $state(null);
 
@@ -114,6 +116,29 @@
     return rhumbDestination(a, brg, dist);
   }
 
+  /** A parallel or meridian across the whole chart through the pointer, snapped to 0.1′. */
+  function scaleLine(axis: 'lat' | 'lon', pt: Point): { a: LatLon; b: LatLon } {
+    const b = region.chartBounds;
+    const p = proj.fromXY(pt);
+    const snap = (v: number, lo: number, hi: number) =>
+      Math.min(hi, Math.max(lo, Math.round(v * 600) / 600));
+    if (axis === 'lat') {
+      const lat = snap(p.lat, b.south, b.north);
+      return { a: { lat, lon: b.west }, b: { lat, lon: b.east } };
+    }
+    const lon = snap(p.lon, b.west, b.east);
+    return { a: { lat: b.north, lon }, b: { lat: b.south, lon } };
+  }
+
+  /** Which border scale a point is on, if any (the margins outside the chart frame). */
+  function scaleAt(pt: Point): 'lat' | 'lon' | null {
+    const inX = pt.x >= 0 && pt.x <= proj.width;
+    const inY = pt.y >= 0 && pt.y <= proj.height;
+    if (inY && (pt.x < 0 || pt.x > proj.width)) return 'lat';
+    if (inX && (pt.y < 0 || pt.y > proj.height)) return 'lon';
+    return null;
+  }
+
   function zoomAt(pt: Point, factor: number) {
     const w = Math.min(Math.max(vb.w * factor, proj.width / 25), proj.width * 2);
     const k = w / vb.w;
@@ -149,7 +174,9 @@
     if (e.button !== 0) return;
     const pt = clientToSvg(e.clientX, e.clientY);
     const pos = (e.shiftKey ? null : snapToMark(pt)) ?? proj.fromXY(pt);
-    if (tool === 'line' || tool === 'dividers') drag = { kind: tool, a: pos, b: pos };
+    const axis = tool === 'line' ? scaleAt(pt) : null;
+    if (axis) drag = { kind: 'scale', axis, ...scaleLine(axis, pt) };
+    else if (tool === 'line' || tool === 'dividers') drag = { kind: tool, a: pos, b: pos };
     else if (tool === 'dr') onaddmark(pos);
     // Answers and fixes go exactly where the player taps: snapping would pull them onto a
     // nearby line end or mark and quietly change the answer.
@@ -175,6 +202,10 @@
         x: drag.vbx - (e.clientX - drag.x) * px,
         y: drag.vby - (e.clientY - drag.y) * px,
       };
+    } else if (drag.kind === 'scale') {
+      const line = scaleLine(drag.axis, pt);
+      drag.a = line.a;
+      drag.b = line.b;
     } else if (drag.kind === 'line') {
       drag.b = lineEnd(drag.a, pt, e.shiftKey);
     } else {
@@ -185,7 +216,10 @@
   function onpointerup(e: PointerEvent) {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    if (drag?.kind === 'line' && rhumbDistanceNm(drag.a, drag.b) >= 0.05) {
+    if (
+      (drag?.kind === 'line' || drag?.kind === 'scale') &&
+      rhumbDistanceNm(drag.a, drag.b) >= 0.05
+    ) {
       onaddline(drag.a, drag.b);
     }
     drag = null;
@@ -251,6 +285,11 @@
 
   const readout = $derived.by(() => {
     if (!drag || drag.kind === 'pan') return null;
+    if (drag.kind === 'scale') {
+      const text = drag.axis === 'lat' ? formatLat(drag.a.lat) : formatLon(drag.a.lon);
+      const at = xy(drag.axis === 'lat' ? drag.a : drag.b);
+      return { text, at: drag.axis === 'lat' ? { x: at.x + 10 * px, y: at.y } : at };
+    }
     const dist = rhumbDistanceNm(drag.a, drag.b);
     const parts: string[] = [];
     if (drag.kind === 'dividers') {
@@ -458,7 +497,7 @@
       {@const a = xy(drag.a)}
       {@const b = xy(drag.b)}
       <line
-        class={drag.kind === 'line' ? 'ruler' : 'dividers'}
+        class={drag.kind === 'dividers' ? 'dividers' : 'ruler'}
         x1={a.x}
         y1={a.y}
         x2={b.x}

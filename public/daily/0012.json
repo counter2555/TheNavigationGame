@@ -12,7 +12,7 @@
   ],
   "title": "Noon sight and a bearing",
   "regionId": "merrow-sound",
-  "briefing": "At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line and cross it with the bearing.",
+  "briefing": "At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line (start the pencil on the side scale) and cross it with the bearing.",
   "knownPositions": [],
   "clues": [
     {
@@ -82,7 +82,7 @@
   ],
   "solution": [
     "Latitude = 90° − 19°32.9′ − 22°57.7′ (south declination is subtracted) = 47°29.4′N.",
-    "Draw an east–west line at 47°29.4′N (use the scale on the chart side).",
+    "Start the pencil on the latitude scale at the side of the chart and slide it to 47°29.4′N.",
     "Skerrow Beacon bears 358°. Draw the line from the mark on 178°.",
     "They cross at 47°29.4'N 014°05.6'W."
   ]

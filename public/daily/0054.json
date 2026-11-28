@@ -12,7 +12,7 @@
   ],
   "title": "Polaris and a bearing",
   "regionId": "merrow-sound",
-  "briefing": "Polaris stands almost exactly above the North Pole, so its altitude is your latitude. Draw that latitude as an east–west line and cross it with the bearing.",
+  "briefing": "Polaris stands almost exactly above the North Pole, so its altitude is your latitude. Draw that latitude as an east–west line (start the pencil on the side scale) and cross it with the bearing.",
   "knownPositions": [],
   "clues": [
     {
@@ -81,7 +81,7 @@
   ],
   "solution": [
     "Latitude = altitude of Polaris = 47°39.8′N.",
-    "Draw an east–west line at 47°39.8′N (use the scale on the chart side).",
+    "Start the pencil on the latitude scale at the side of the chart and slide it to 47°39.8′N.",
     "Merrow Head Lt bears 042°. Draw the line from the mark on 222°.",
     "They cross at 47°39.8'N 014°10.2'W."
   ]

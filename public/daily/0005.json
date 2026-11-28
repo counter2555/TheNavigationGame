@@ -12,7 +12,7 @@
   ],
   "title": "Noon sight and a bearing",
   "regionId": "merrow-sound",
-  "briefing": "At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line and cross it with the bearing.",
+  "briefing": "At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line (start the pencil on the side scale) and cross it with the bearing.",
   "knownPositions": [],
   "clues": [
     {
@@ -82,7 +82,7 @@
   ],
   "solution": [
     "Latitude = 90° − 20°18.5′ − 22°13.8′ (south declination is subtracted) = 47°27.7′N.",
-    "Draw an east–west line at 47°27.7′N (use the scale on the chart side).",
+    "Start the pencil on the latitude scale at the side of the chart and slide it to 47°27.7′N.",
     "Merrow Head Lt bears 016°. Draw the line from the mark on 196°.",
     "They cross at 47°27.7'N 014°14.5'W."
   ]

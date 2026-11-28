@@ -263,9 +263,10 @@
       </ul>
       <p class="fineprint">
         Draw the clues with the ✏️ pencil: start on a mark and drag. The pencil shows the direction
-        and length and snaps to whole degrees. Directions are clockwise from north; 1 nm is one
-        minute of latitude on the chart's side scale. Stuck? After your first try, 💡 Draw puts a
-        clue on the chart for −{HINT_COST} points.
+        and length and snaps to whole degrees. To draw a line of latitude, start the pencil on the
+        scale at the side of the chart and slide it up or down. Directions are clockwise from north;
+        1 nm is one minute of latitude on the chart's side scale. Stuck? After your first try, 💡
+        Draw puts a clue on the chart for −{HINT_COST} points.
       </p>
     </section>
 
