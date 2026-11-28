@@ -1,29 +1,82 @@
 :root {
   --paper: #f4ecd8;
+  --panel: #fbf6ea;
   --ink: #2b2a26;
+  --line: #d8ccb2;
   --accent: #8a5a2b;
-  color-scheme: light dark;
+  --sea: #fdfaf2;
+  --chart-margin: #efe6cf;
+  --grid: #d9cfb8;
+  --land: #ead6a6;
+  --land-edge: #8a7a55;
+  --magenta: #b0306f;
+  --pencil: #3d4a5c;
+  --truth: #c0392b;
+  --good: #2e7d32;
+  color-scheme: light;
   font-family: system-ui, sans-serif;
 }
 
+/* "Red night light" dark theme protects night vision on deck. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #1a1512;
-    --ink: #e8d9c0;
-    --accent: #c98b4f;
+    --paper: #160f0d;
+    --panel: #1f1512;
+    --ink: #e8c9b8;
+    --line: #3d2a24;
+    --accent: #e0896a;
+    --sea: #1b1210;
+    --chart-margin: #120c0a;
+    --grid: #33231e;
+    --land: #3a2a1e;
+    --land-edge: #7a5a44;
+    --magenta: #e06aa0;
+    --pencil: #b9c3d4;
+    --truth: #ff6b5b;
+    --good: #7bc67e;
+    color-scheme: dark;
   }
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
-  display: grid;
-  place-items: center;
 }
 
-h1 {
-  color: var(--accent);
-  font-weight: 600;
+button {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.active,
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--panel);
+}
+
+input {
+  font: inherit;
+  font-size: 13px;
+  padding: 3px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sea);
+  color: var(--ink);
 }

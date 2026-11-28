@@ -28,6 +28,8 @@ npm run build      # production build into dist/
 ```
 src/
   core/       pure, deterministic simulation code (no DOM, no Math.random, no Date.now)
+    scenarios/  scenario data (fictional regions)
+  ui/         Svelte components for the chart and plotting tools
   App.svelte  root UI component (Svelte 5, see docs/decisions/0001-ui-framework.md)
   main.ts     browser entry point
 ```
