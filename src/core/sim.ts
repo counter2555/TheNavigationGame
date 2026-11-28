@@ -6,7 +6,7 @@ import {
   rhumbDistanceNm,
   type LatLon,
 } from './geo';
-import { createRng, type Rng } from './rng';
+import { keyedNormal } from './noise';
 import { deviationAt, type Landmark, type Scenario } from './scenario';
 
 /** The helm orders the player gives. */
@@ -32,7 +32,6 @@ const HELM_CORRELATION = 0.95;
  * voyage is over; the player only sees instrument readings.
  */
 export class Simulation {
-  private readonly rng: Rng;
   private helmError = 0;
   private compassHeading: number;
   timeS = 0;
@@ -42,7 +41,6 @@ export class Simulation {
   readonly track: TrackPoint[];
 
   constructor(private readonly scenario: Scenario) {
-    this.rng = createRng(scenario.seed);
     this.pos = { ...scenario.start };
     this.compassHeading = 0;
     this.track = [{ timeS: 0, pos: this.pos }];
@@ -56,7 +54,13 @@ export class Simulation {
 
     const k = HELM_CORRELATION;
     this.helmError =
-      k * this.helmError + this.rng.normal(0, truth.helmSigmaDeg * Math.sqrt(1 - k * k));
+      k * this.helmError +
+      keyedNormal(
+        this.scenario.seed,
+        truth.helmSigmaDeg * Math.sqrt(1 - k * k),
+        'helm',
+        this.timeS / SIM_STEP_S,
+      );
     this.compassHeading = normalizeDeg(orders.compassCourse + this.helmError);
 
     const trueHeading =
@@ -106,7 +110,14 @@ export class Simulation {
    */
   takeBearing(mark: Landmark): number {
     const trueBrg = rhumbBearing(this.pos, mark.pos);
-    const noise = this.rng.normal(0, this.scenario.truth.bearingSigmaDeg);
+    // Keyed by mark and time: the same bearing at the same time always gives the same reading.
+    const noise = keyedNormal(
+      this.scenario.seed,
+      this.scenario.truth.bearingSigmaDeg,
+      'bearing',
+      mark.id,
+      this.timeS,
+    );
     return Math.round(normalizeDeg(trueBrg - this.scenario.variationDeg + noise)) % 360;
   }
 }

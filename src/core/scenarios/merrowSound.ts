@@ -1,19 +1,13 @@
-import type { Scenario } from '../scenario';
+import type { Region, Scenario } from '../scenario';
 
 /**
- * Prototype scenario in a fictional sound. Coordinates are in the open Atlantic so the
- * geography is clearly invented.
+ * A fictional sound. Coordinates are in the open Atlantic so the geography is clearly invented.
  */
-export const merrowSound: Scenario = {
-  id: 'merrow-sound-1',
-  title: 'Merrow Sound: Passage to Gull Haven',
-  briefing:
-    'You left Port Merrow and took a departure fix at 08:00 off the south-west entrance of the ' +
-    'sound. Take the boat to the fairway off Gull Haven, about 16 nm to the north-east. ' +
-    'There is no GPS. Keep a dead-reckoning plot, take bearings of charted marks when you can ' +
-    'see them, and declare fixes on the chart. Skerrow Island lies close to the direct track.',
-  seed: 20261128,
+export const merrowSoundRegion: Region = {
+  id: 'merrow-sound',
+  name: 'Merrow Sound',
   chartBounds: { south: 47.4, north: 47.75, west: -14.3, east: -13.8 },
+  variationDeg: -4,
   land: [
     {
       name: 'Mainland',
@@ -76,10 +70,22 @@ export const merrowSound: Scenario = {
       visibleRangeNm: 10,
     },
   ],
+};
+
+/** Prototype voyage: Port Merrow to Gull Haven. */
+export const merrowSound: Scenario = {
+  ...merrowSoundRegion,
+  id: 'merrow-sound-1',
+  title: 'Merrow Sound: Passage to Gull Haven',
+  briefing:
+    'You left Port Merrow and took a departure fix at 08:00 off the south-west entrance of the ' +
+    'sound. Take the boat to the fairway off Gull Haven, about 16 nm to the north-east. ' +
+    'There is no GPS. Keep a dead-reckoning plot, take bearings of charted marks when you can ' +
+    'see them, and declare fixes on the chart. Skerrow Island lies close to the direct track.',
+  seed: 20261128,
   start: { lat: 47.45, lon: -14.25 },
   destination: { name: 'Gull Haven fairway', pos: { lat: 47.625, lon: -13.935 }, radiusNm: 0.75 },
   startClockMin: 8 * 60,
-  variationDeg: -4,
   deviation: { a: 0.5, b: 2, c: -1 },
   vessel: { maxSpeedKn: 7 },
   forecast: { current: { setDeg: 340, driftKn: 0.5 }, leewayDeg: -3 },
@@ -90,4 +96,12 @@ export const merrowSound: Scenario = {
     helmSigmaDeg: 2,
     bearingSigmaDeg: 1,
   },
+};
+
+export const REGIONS: Record<string, Region> = { [merrowSoundRegion.id]: merrowSoundRegion };
+
+/** Fairway off Gull Haven, used as a destination by daily templates. */
+export const GULL_HAVEN_FAIRWAY = {
+  name: 'Gull Haven fairway',
+  pos: { lat: 47.625, lon: -13.935 },
 };

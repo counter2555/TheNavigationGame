@@ -26,20 +26,25 @@ export interface CurrentVector {
   driftKn: number;
 }
 
-export interface Scenario {
+/** A charted area: coastline, marks and the variation printed on the compass rose. */
+export interface Region {
   id: string;
-  title: string;
-  briefing: string;
-  seed: number;
+  name: string;
   chartBounds: { south: number; north: number; west: number; east: number };
   land: { name: string; polygon: LatLon[] }[];
   landmarks: Landmark[];
+  /** Magnetic variation in degrees, east positive. Printed on the chart. */
+  variationDeg: number;
+}
+
+export interface Scenario extends Region {
+  title: string;
+  briefing: string;
+  seed: number;
   start: LatLon;
   destination: { name: string; pos: LatLon; radiusNm: number };
   /** Ship's clock at departure, minutes after midnight. */
   startClockMin: number;
-  /** Magnetic variation in degrees, east positive. Printed on the chart. */
-  variationDeg: number;
   /** The ship's deviation card. Disclosed to the player. */
   deviation: DeviationCoefficients;
   vessel: { maxSpeedKn: number };
