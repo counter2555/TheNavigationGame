@@ -1,17 +1,15 @@
 <script lang="ts">
-  import { formatBearing } from '../core/angle';
   import { regionFor } from '../core/challenge/generate';
-  import { KIT_ITEMS } from '../core/challenge/kit';
   import {
     RATING_EMOJI,
     RATING_LABEL,
     formatError,
-    overallScore,
     scoreTask,
     type TaskResult,
   } from '../core/challenge/scoring';
   import { DISCIPLINE_LABEL, buildShareText } from '../core/challenge/share';
-  import type { Answer, Challenge } from '../core/challenge/types';
+  import { directionHint, isFinished, isSolved, triesScore } from '../core/challenge/tries';
+  import type { Challenge } from '../core/challenge/types';
   import { parseIsoDate, puzzleFileName, weekdayOf } from '../core/daily';
   import type { LatLon } from '../core/geo';
   import Chart from './Chart.svelte';
@@ -23,10 +21,9 @@
     type Stats,
   } from './dailyStore';
   import {
+    FULL_AIDS,
     TOOL_INFO,
-    aidsForKit,
     type ChartMark,
-    type DrMark,
     type PencilLine,
     type Pin,
     type Reveal,
@@ -46,28 +43,33 @@
   let challenge = $state.raw<Challenge | null>(null);
   let loadError: string | null = $state(null);
 
-  let results: TaskResult[] = $state([]);
-  /** Index of the task whose feedback is showing, or null while answering. */
-  let feedbackFor: number | null = $state(null);
+  /** One result per try at the ship's position. */
+  let tries: TaskResult[] = $state([]);
   let pendingPos: LatLon | null = $state(null);
-  let numberInput = $state('');
   let stats: Stats = $state(loadStats(0));
   let shareStatus: string | null = $state(null);
 
-  let tool: Tool = $state('line');
+  let tool: Tool = $state('point');
   let lines: PencilLine[] = $state([]);
-  let marks: DrMark[] = $state([]);
+  /** Clues already drawn with the Draw button (by index). */
+  let drawn: number[] = $state([]);
   let nextId = 1;
+
+  const TOOLS = [
+    { ...TOOL_INFO.point, label: '📍 Answer', hint: 'Tap the chart where you think the ship is.' },
+    { ...TOOL_INFO.line, label: '✏️ Pencil' },
+    { ...TOOL_INFO.pan, label: '✋ Move' },
+    { ...TOOL_INFO.erase, label: '🧽 Eraser' },
+  ];
 
   $effect(() => {
     const num = n;
     challenge = null;
     loadError = null;
-    results = [];
-    feedbackFor = null;
+    tries = [];
     pendingPos = null;
     lines = [];
-    marks = [];
+    drawn = [];
     stats = loadStats(today);
     fetch(`${import.meta.env.BASE_URL}daily/${puzzleFileName(num)}`)
       .then((r) => {
@@ -77,7 +79,7 @@
       .then((c) => {
         challenge = c;
         const saved = practice ? null : loadProgress(num);
-        if (saved) results = saved.results;
+        if (saved) tries = saved.results;
       })
       .catch((err: unknown) => {
         loadError = err instanceof Error ? err.message : String(err);
@@ -85,97 +87,80 @@
   });
 
   const region = $derived(challenge ? regionFor(challenge) : null);
-  const taskIndex = $derived(results.length);
-  const done = $derived(challenge !== null && results.length >= challenge.tasks.length);
-  const task = $derived(challenge && !done ? challenge.tasks[taskIndex] : undefined);
-  const aids = $derived(aidsForKit(challenge?.kit ?? []));
-  const score = $derived(overallScore(results));
+  const task = $derived(challenge?.tasks[0]);
+  const maxTries = $derived(challenge?.maxTries ?? 3);
+  const done = $derived(challenge !== null && isFinished(tries, maxTries));
+  const solved = $derived(isSolved(tries));
+  const lastTry = $derived(tries.at(-1));
   const weekday = $derived(challenge ? weekdayOf(parseIsoDate(challenge.date)) : '');
-
-  const tools = $derived(
-    (['pan', 'line', 'dividers', 'dr', 'point', 'erase'] as const)
-      .filter((id) => id !== 'dividers' || challenge?.kit.includes('dividers'))
-      .map((id) =>
-        id === 'point'
-          ? { ...TOOL_INFO.point, label: 'Answer ○', hint: 'Tap the chart to place your answer.' }
-          : TOOL_INFO[id],
-      ),
-  );
+  const score = $derived(triesScore(tries));
 
   const chartMarks: ChartMark[] = $derived(
     challenge?.knownPositions.map((k) => ({ pos: k.pos, label: k.label, kind: k.kind })) ?? [],
   );
 
   const pins: Pin[] = $derived.by(() => {
-    const out: Pin[] = [];
-    results.forEach((r, i) => {
-      if (r.answer.type === 'position') {
-        out.push({
-          id: 1000 + i,
-          pos: r.answer.pos,
-          label: 'Your answer',
-          kind: 'answer',
-          erasable: false,
-        });
-      }
-    });
-    if (pendingPos)
-      out.push({ id: 1, pos: pendingPos, label: 'Answer?', kind: 'pending', erasable: true });
+    const out: Pin[] = tries.flatMap((r, i) =>
+      r.answer.type === 'position'
+        ? [
+            {
+              id: 1000 + i,
+              pos: r.answer.pos,
+              label: `Try ${String(i + 1)}`,
+              kind: 'answer' as const,
+              erasable: false,
+            },
+          ]
+        : [],
+    );
+    if (pendingPos) {
+      out.push({ id: 1, pos: pendingPos, label: 'Here?', kind: 'pending', erasable: true });
+    }
     return out;
   });
 
   const reveal: Reveal | null = $derived.by(() => {
-    if (!challenge) return null;
-    const points: Reveal['points'] = [];
-    const errors: Reveal['errors'] = [];
-    results.forEach((r, i) => {
-      const t = challenge?.tasks[i];
-      if (t?.type === 'position' && r.answer.type === 'position') {
-        points.push({ pos: t.truth, label: t.truthLabel });
-        errors.push({ a: r.answer.pos, b: t.truth });
-      }
-    });
-    return points.length ? { track: [], points, errors } : null;
+    if (!done || task?.type !== 'position') return null;
+    return {
+      track: [],
+      points: [{ pos: task.truth, label: task.truthLabel }],
+      errors: tries.flatMap((r) =>
+        r.answer.type === 'position' ? [{ a: r.answer.pos, b: task.truth }] : [],
+      ),
+    };
   });
 
-  const parsedNumber = $derived.by(() => {
-    const v = Number(numberInput.replace(',', '.'));
-    return numberInput.trim() !== '' && Number.isFinite(v) ? v : null;
-  });
-
-  const canSubmit = $derived(
-    task !== undefined &&
-      feedbackFor === null &&
-      (task.type === 'position' ? pendingPos !== null : parsedNumber !== null),
-  );
-
-  function submit() {
-    if (!challenge || !task || !canSubmit) return;
-    let answer: Answer;
-    if (task.type === 'position' && pendingPos) answer = { type: 'position', pos: pendingPos };
-    else if (task.type === 'direction') answer = { type: 'direction', deg: parsedNumber ?? 0 };
-    else answer = { type: 'distance', nm: parsedNumber ?? 0 };
-    const result = scoreTask(task, answer);
-    results = [...results, result];
-    feedbackFor = results.length - 1;
-    pendingPos = null;
-    numberInput = '';
-    const finished = results.length >= challenge.tasks.length;
-    if (!practice) {
-      saveProgress(n, { results, done: finished });
-      if (finished) stats = recordCompletion(n, results, overallScore(results));
+  const hint = $derived.by(() => {
+    if (!lastTry || done || task?.type !== 'position' || lastTry.answer.type !== 'position') {
+      return null;
     }
+    return directionHint(lastTry.answer.pos, task.truth);
+  });
+
+  function drawClue(i: number) {
+    const clue = challenge?.clues[i];
+    if (!clue || drawn.includes(i)) return;
+    lines.push({ id: nextId++, a: clue.line.a, b: clue.line.b });
+    drawn = [...drawn, i];
   }
 
-  function next() {
-    feedbackFor = null;
+  function submit() {
+    if (!challenge || !task || !pendingPos || done) return;
+    tries = [...tries, scoreTask(task, { type: 'position', pos: pendingPos })];
+    pendingPos = null;
+    const finished = isFinished(tries, maxTries);
+    if (!practice) {
+      saveProgress(n, { results: tries, done: finished });
+      const last = tries.at(-1);
+      if (finished && last) stats = recordCompletion(n, [last], triesScore(tries));
+    }
   }
 
   const shareText = $derived(
     challenge && done
       ? buildShareText({
           challenge,
-          results,
+          results: tries,
           streak: practice ? 0 : stats.streak,
           url: `${location.origin}${location.pathname}`,
         })
@@ -190,7 +175,7 @@
         return;
       }
       await navigator.clipboard.writeText(shareText);
-      shareStatus = 'Copied to the clipboard. Paste it into any chat.';
+      shareStatus = 'Copied! Paste it into any chat.';
     } catch {
       shareStatus = 'Could not share automatically. Copy the text below.';
     }
@@ -211,115 +196,55 @@
     const pad = (v: number) => String(v).padStart(2, '0');
     return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
   });
-
-  function onkeydown(e: KeyboardEvent) {
-    if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
-    const t = tools.find((x) => x.key === e.key.toLowerCase());
-    if (t) tool = t.id;
-  }
-
-  const fmtDev = (d: number) => `${Math.abs(d).toFixed(1)}°${d < 0 ? 'W' : d > 0 ? 'E' : ''}`;
 </script>
 
-<svelte:window {onkeydown} />
-
 {#if loadError}
-  <div class="message card">
+  <div class="message">
     <p>{loadError}</p>
     <p><a href="#/archive">Play an earlier puzzle from the archive</a></p>
   </div>
-{:else if !challenge || !region}
+{:else if !challenge || !region || !task}
   <div class="message">Loading puzzle #{n} …</div>
 {:else}
   <div class="daily">
-    <section class="briefing">
+    <section class="question card">
       <div class="title-row">
-        <h2>
+        <span class="meta">
           #{challenge.id} · {weekday}
-          <span class="anchors" title="Difficulty">{'⚓'.repeat(challenge.difficulty)}</span>
-        </h2>
+          <span title="Difficulty">{'⚓'.repeat(challenge.difficulty)}</span>
+          · {challenge.disciplines.map((d) => DISCIPLINE_LABEL[d]).join(' · ')}
+        </span>
         {#if practice}<span class="badge">Practice</span>{/if}
       </div>
-      <p class="disciplines">
-        {challenge.disciplines.map((d) => DISCIPLINE_LABEL[d]).join(' · ')} — {challenge.title}
+      <h2>{task.prompt}</h2>
+      <p class="briefing">{challenge.briefing}</p>
+
+      <ul class="clues">
+        {#each challenge.clues as clue, i (i)}
+          <li>
+            <span>{clue.text}</span>
+            <button
+              class="draw"
+              disabled={drawn.includes(i)}
+              onclick={() => {
+                drawClue(i);
+              }}
+            >
+              {drawn.includes(i) ? '✓ drawn' : '✏️ Draw'}
+            </button>
+          </li>
+        {/each}
+      </ul>
+      <p class="fineprint">
+        Directions are in degrees, measured clockwise from north. 1 nm is one minute of latitude on
+        the chart's side scale. You can also draw lines yourself with the pencil.
       </p>
-      <details open={!done}>
-        <summary>Briefing</summary>
-        <p>{challenge.briefing}</p>
-
-        {#if challenge.log.length > 0}
-          <table>
-            <caption>Log extract</caption>
-            <thead><tr><th>Time</th><th>Course</th><th>Log</th><th>Remarks</th></tr></thead>
-            <tbody>
-              {#each challenge.log as row, i (i)}
-                <tr>
-                  <td>{row.time}</td>
-                  <td>
-                    {row.compassCourse === null ? '–' : `${formatBearing(row.compassCourse)}C`}
-                  </td>
-                  <td>{row.logNm === null ? '–' : row.logNm.toFixed(1)}</td>
-                  <td>{row.remark}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
-
-        {#if challenge.observations.length > 0 && challenge.template !== 'distance-off'}
-          <table>
-            <caption>Observations</caption>
-            <thead><tr><th>Time</th><th>Mark</th><th>Reading</th></tr></thead>
-            <tbody>
-              {#each challenge.observations as o, i (i)}
-                <tr><td>{o.time}</td><td>{o.mark}</td><td>{o.reading}</td></tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
-
-        {#if challenge.deviationCard.length > 0}
-          <table class="dev-card">
-            <caption>Deviation card (ship's head °C → deviation)</caption>
-            <tbody>
-              <tr>
-                {#each challenge.deviationCard as d (d.heading)}<th>
-                    {formatBearing(d.heading)}
-                  </th>{/each}
-              </tr>
-              <tr>
-                {#each challenge.deviationCard as d (d.heading)}<td>
-                    {fmtDev(d.deviation)}
-                  </td>{/each}
-              </tr>
-            </tbody>
-          </table>
-        {/if}
-      </details>
-
-      <div class="kit" aria-label="Today's kit">
-        <span class="kit-label">🧰 Today's kit</span>
-        {#each challenge.kit as k (k)}
-          <span class="chip" title={KIT_ITEMS[k].description}>{KIT_ITEMS[k].label}</span>
-        {/each}
-        {#each challenge.missing as k (k)}
-          <span class="chip missing" title="Lost overboard today">{KIT_ITEMS[k].label}</span>
-        {/each}
-        {#each challenge.conditions as c (c)}
-          <span class="chip condition">{c}</span>
-        {/each}
-      </div>
     </section>
 
     <section class="chart-area">
       <div class="toolbar" role="toolbar" aria-label="Chart tools">
-        {#each tools as t (t.id)}
-          <button
-            class:active={tool === t.id}
-            disabled={t.id === 'point' && task?.type !== 'position'}
-            onclick={() => (tool = t.id)}
-            title="{t.hint} (key {t.key.toUpperCase()})"
-          >
+        {#each TOOLS as t (t.id)}
+          <button class:active={tool === t.id} onclick={() => (tool = t.id)} title={t.hint}>
             {t.label}
           </button>
         {/each}
@@ -327,81 +252,54 @@
       <Chart
         {region}
         {tool}
-        {aids}
+        aids={FULL_AIDS}
         {lines}
-        {marks}
+        marks={[]}
         {chartMarks}
         {pins}
         {reveal}
+        magnetic={false}
         onaddline={(a: LatLon, b: LatLon) => {
           lines.push({ id: nextId++, a, b });
         }}
-        onaddmark={(pos: LatLon) => {
-          marks.push({ id: nextId++, pos, label: 'DR' });
-        }}
+        onaddmark={() => {}}
         onpoint={(pos: LatLon) => {
-          if (task?.type === 'position' && feedbackFor === null) pendingPos = pos;
+          if (!done) pendingPos = pos;
         }}
         onerase={(kind: 'line' | 'mark' | 'pin', id: number) => {
           if (kind === 'line') lines = lines.filter((l) => l.id !== id);
-          else if (kind === 'mark') marks = marks.filter((m) => m.id !== id);
-          else pendingPos = null;
+          else if (kind === 'pin') pendingPos = null;
         }}
       />
     </section>
 
-    <section class="task-panel">
-      {#if feedbackFor !== null}
-        {@const r = results[feedbackFor]}
-        {@const t = challenge.tasks[feedbackFor]}
-        {#if r && t}
-          <div class="feedback {r.rating}">
-            <p class="rating">
-              {RATING_EMOJI[r.rating]} <strong>{RATING_LABEL[r.rating]}</strong> · {formatError(r)} off
-            </p>
-            <p>{t.explanation}</p>
-            <button class="primary" onclick={next}>
-              {done ? 'See your result' : 'Next task'}
-            </button>
-          </div>
+    <section class="answer-panel card">
+      {#if !done}
+        {#if lastTry && hint}
+          <p class="feedback">
+            {RATING_EMOJI[lastTry.rating]} <strong>{formatError(lastTry)} off.</strong>
+            The ship is {hint.arrow} <strong>{hint.name}</strong> of your mark.
+          </p>
         {/if}
-      {:else if task}
-        <p class="step">Task {taskIndex + 1} of {challenge.tasks.length}</p>
-        <p class="prompt">{task.prompt}</p>
-        <form
-          class="answer"
-          onsubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
-          {#if task.type === 'position'}
-            <span class="hint">
-              {pendingPos
-                ? 'Answer placed. Tap again to move it.'
-                : 'Use “Answer ○” and tap the chart.'}
-            </span>
-            {#if tool !== 'point'}
-              <button type="button" onclick={() => (tool = 'point')}>Place answer</button>
-            {/if}
-          {:else}
-            <label>
-              <input
-                type="text"
-                inputmode="decimal"
-                autocomplete="off"
-                placeholder={task.type === 'direction' ? '000' : '0.0'}
-                bind:value={numberInput}
-              />
-              {task.type === 'direction' ? `°${task.reference}` : 'nm'}
-            </label>
-          {/if}
-          <button class="primary" type="submit" disabled={!canSubmit}>Submit answer</button>
-        </form>
-        <p class="note">One try per task. Your answer is final once submitted.</p>
-      {:else if done}
+        <div class="answer-row">
+          <span class="try">Try {tries.length + 1} of {maxTries}</span>
+          <span class="hint">
+            {pendingPos ? 'Tap again to move your mark.' : 'Tap the chart to mark the ship.'}
+          </span>
+          <button class="primary" disabled={!pendingPos} onclick={submit}>Check position</button>
+        </div>
+      {:else}
         <div class="result">
-          <p class="squares">{results.map((r) => RATING_EMOJI[r.rating]).join('')}</p>
+          <p class="squares">{tries.map((r) => RATING_EMOJI[r.rating]).join('')}</p>
+          <p class="verdict">
+            {#if solved}
+              Found it in {tries.length}
+              {tries.length === 1 ? 'try' : 'tries'}! {lastTry ? RATING_LABEL[lastTry.rating] : ''}
+            {:else}
+              Not quite: your last mark was {lastTry ? formatError(lastTry) : ''} off.
+            {/if}
+          </p>
+          <p class="explain">{task.explanation}</p>
           <p class="score">Score <strong>{score}</strong>/100</p>
           {#if !practice}
             <div class="stats">
@@ -411,10 +309,10 @@
             </div>
           {/if}
           <button class="primary share" onclick={share}>Share result</button>
-          {#if shareStatus}<p class="note">{shareStatus}</p>{/if}
+          {#if shareStatus}<p class="fineprint">{shareStatus}</p>{/if}
           <pre class="share-text">{shareText}</pre>
           <details>
-            <summary>How an expert solved it</summary>
+            <summary>How to solve it</summary>
             <ol>
               {#each challenge.solution as step, i (i)}<li>{step}</li>{/each}
             </ol>
@@ -433,60 +331,60 @@
   .message {
     padding: 24px 16px;
   }
-  .daily {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-areas: 'briefing' 'chart' 'task';
-    gap: 8px;
-    padding: 8px;
-  }
-  .briefing {
-    grid-area: briefing;
-  }
-  .chart-area {
-    grid-area: chart;
-    display: flex;
-    flex-direction: column;
-    height: min(62vh, calc(100vw + 80px));
-    min-height: 320px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    overflow: hidden;
-  }
-  .task-panel {
-    grid-area: task;
+  .card {
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 6px;
     padding: 10px 12px;
   }
+  .daily {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-areas: 'question' 'chart' 'answer';
+    gap: 8px;
+    padding: 8px;
+  }
+  .question {
+    grid-area: question;
+  }
+  .chart-area {
+    grid-area: chart;
+    display: flex;
+    flex-direction: column;
+    height: min(62vh, calc(100vw + 60px));
+    min-height: 320px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .answer-panel {
+    grid-area: answer;
+  }
   @media (min-width: 900px) {
     .daily {
       grid-template-columns: minmax(0, 1fr) 380px;
       grid-template-rows: auto 1fr;
-      grid-template-areas: 'chart briefing' 'chart task';
-      height: calc(100vh - 50px);
+      grid-template-areas: 'chart question' 'chart answer';
+      height: calc(100vh - 51px);
       box-sizing: border-box;
     }
     .chart-area {
       height: auto;
     }
-    .briefing,
-    .task-panel {
+    .question,
+    .answer-panel {
       overflow-y: auto;
     }
   }
   .title-row {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
   }
-  h2 {
-    margin: 0;
-    font-size: 18px;
-  }
-  .anchors {
-    font-size: 14px;
+  .meta {
+    font-size: 12px;
+    opacity: 0.8;
   }
   .badge {
     font-size: 11px;
@@ -495,60 +393,36 @@
     border-radius: 10px;
     color: var(--accent);
   }
-  .disciplines {
-    margin: 2px 0 6px;
-    font-size: 13px;
-    opacity: 0.85;
+  h2 {
+    margin: 4px 0;
+    font-size: 20px;
   }
-  details {
-    font-size: 13px;
+  .briefing {
+    margin: 4px 0 8px;
+    font-size: 14px;
   }
-  summary {
-    cursor: pointer;
-    font-weight: 600;
+  .clues {
+    list-style: none;
+    padding: 0;
+    margin: 0;
   }
-  table {
-    border-collapse: collapse;
-    font-size: 12px;
-    margin: 6px 0;
+  .clues li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
     font-variant-numeric: tabular-nums;
   }
-  caption {
-    text-align: left;
-    opacity: 0.75;
-    padding-bottom: 2px;
+  .draw {
+    white-space: nowrap;
   }
-  th,
-  td {
-    text-align: left;
-    padding: 2px 6px 2px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .dev-card th,
-  .dev-card td {
-    padding: 2px 4px;
-    text-align: center;
-  }
-  .kit {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    align-items: center;
-    margin-top: 6px;
+  .fineprint {
     font-size: 12px;
-  }
-  .kit-label {
-    margin-right: 2px;
-  }
-  .chip {
-    padding: 1px 8px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--panel);
-  }
-  .chip.missing {
-    text-decoration: line-through;
-    opacity: 0.55;
+    opacity: 0.7;
+    margin: 8px 0 0;
   }
   .toolbar {
     display: flex;
@@ -558,41 +432,27 @@
     border-bottom: 1px solid var(--line);
     background: var(--panel);
   }
-  .step {
-    margin: 0;
-    font-size: 12px;
-    opacity: 0.7;
+  .feedback {
+    margin: 0 0 8px;
+    font-size: 15px;
   }
-  .prompt {
-    margin: 4px 0 8px;
-    font-size: 16px;
-    font-weight: 600;
-  }
-  .answer {
+  .answer-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
     align-items: center;
+    gap: 8px;
   }
-  .answer input {
-    width: 90px;
-    font-size: 18px;
-    font-variant-numeric: tabular-nums;
+  .try {
+    font-weight: 600;
   }
-  .hint,
-  .note {
-    font-size: 12px;
+  .hint {
+    font-size: 13px;
     opacity: 0.75;
+    flex: 1;
   }
-  .note {
-    margin: 6px 0 0;
-  }
-  .feedback p {
-    margin: 4px 0 8px;
-    font-size: 14px;
-  }
-  .feedback .rating {
-    font-size: 16px;
+  .answer-row .primary {
+    font-size: 15px;
+    padding: 6px 16px;
   }
   .result {
     text-align: center;
@@ -601,6 +461,15 @@
     font-size: 40px;
     margin: 4px 0;
     letter-spacing: 4px;
+  }
+  .verdict {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 4px 0;
+  }
+  .explain {
+    font-size: 14px;
+    margin: 4px 0 8px;
   }
   .score {
     margin: 0 0 8px;
@@ -638,6 +507,7 @@
   }
   .result details {
     text-align: left;
+    font-size: 14px;
   }
   .result ol {
     padding-left: 18px;

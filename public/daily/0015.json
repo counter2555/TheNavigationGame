@@ -1,128 +1,83 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 15,
   "date": "2026-12-12",
   "engine": "0.1.0",
-  "template": "distance-off",
+  "template": "simple-bearings",
   "seed": 2933600032,
   "difficulty": 3,
   "disciplines": [
-    "distance-off"
+    "bearings"
   ],
-  "title": "Doubling the angle on the bow",
+  "title": "Two bearings in haze",
   "regionId": "merrow-sound",
-  "briefing": "You are running along the coast on a steady course and want to know how far off Merrow Head Lt you pass. You note when the mark is 30° and then 60° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
+  "briefing": "At 14:00 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
   "knownPositions": [],
-  "log": [
+  "clues": [
     {
-      "time": "13:40",
-      "compassCourse": 1,
-      "logNm": 12.4,
-      "remark": "Merrow Head Lt 30° on the port bow."
+      "kind": "bearing",
+      "time": "14:00",
+      "mark": "Skerrow Beacon",
+      "bearing": 317,
+      "text": "Skerrow Beacon bears 317°.",
+      "line": {
+        "a": {
+          "lat": 47.566,
+          "lon": -14.097
+        },
+        "b": {
+          "lat": 47.48050369043426,
+          "lon": -13.978937372890584
+        }
+      }
     },
     {
-      "time": "13:56",
-      "compassCourse": 1,
-      "logNm": 14.3,
-      "remark": "Merrow Head Lt 60° on the port bow."
+      "kind": "bearing",
+      "time": "14:00",
+      "mark": "Gull Haven Water Tower",
+      "bearing": 18,
+      "text": "Gull Haven Water Tower bears 018°.",
+      "line": {
+        "a": {
+          "lat": 47.65,
+          "lon": -13.93
+        },
+        "b": {
+          "lat": 47.4755749287897,
+          "lon": -14.013988943543524
+        }
+      }
     }
   ],
-  "observations": [
-    {
-      "time": "13:40",
-      "mark": "Merrow Head Lt",
-      "reading": "30° on the port bow",
-      "kind": "bow-angle",
-      "value": 30,
-      "side": "port"
-    },
-    {
-      "time": "13:56",
-      "mark": "Merrow Head Lt",
-      "reading": "60° on the port bow",
-      "kind": "bow-angle",
-      "value": 60,
-      "side": "port"
-    }
-  ],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": 2.5
-    },
-    {
-      "heading": 45,
-      "deviation": -0.1
-    },
-    {
-      "heading": 90,
-      "deviation": -2
-    },
-    {
-      "heading": 135,
-      "deviation": -2.2
-    },
-    {
-      "heading": 180,
-      "deviation": -0.5
-    },
-    {
-      "heading": 225,
-      "deviation": 2.1
-    },
-    {
-      "heading": 270,
-      "deviation": 4
-    },
-    {
-      "heading": 315,
-      "deviation": 4.2
-    }
-  ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
+  "deviationCard": [],
   "kit": [
     "plotter",
     "protractor",
-    "scale-rule"
-  ],
-  "missing": [
+    "scale-rule",
     "dividers"
   ],
+  "missing": [],
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "You were steering 001°C. What true course is that?",
-      "truth": 359.4474143234227,
-      "tolerance": 1,
-      "explanation": "001°C with deviation from the card and 4°W variation gives 359°T."
-    },
-    {
-      "id": "distance",
-      "type": "distance",
-      "prompt": "How far off Merrow Head Lt were you at 13:56?",
-      "truth": 1.9000000000001,
-      "tolerance": 0.15,
-      "explanation": "The bow angle doubled from 30° to 60°, so the distance off equals the distance run: 14.3 − 12.4 = 1.9 nm."
-    },
-    {
       "id": "position",
       "type": "position",
-      "prompt": "Plot your position at 13:56.",
+      "prompt": "Where is the ship at 14:00?",
       "truth": {
-        "lat": 47.662431889367646,
-        "lon": -14.109050058423406
+        "lat": 47.49947014338104,
+        "lon": -14.003096437733621
       },
-      "truthLabel": "Position 13:56",
+      "truthLabel": "Ship 14:00",
       "tolerance": 0.25,
-      "explanation": "Merrow Head Lt bore 299°T at 1.9 nm: 47°39.7'N 014°06.5'W."
+      "explanation": "Two lines cross at one point, but with no third line there is nothing to check them against."
     }
   ],
   "solution": [
-    "True course: 001°C → 359°T.",
-    "Distance run between the bearings: 14.3 − 12.4 = 1.9 nm.",
-    "The angle on the bow doubled (30° → 60°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 1.9 nm.",
-    "At 13:56 the mark bore 299°T. Lay off 1.9 nm from the mark on the reciprocal 119°T."
+    "Skerrow Beacon bears 317°. Draw a line from the mark on the opposite bearing, 137°.",
+    "Gull Haven Water Tower bears 018°. Draw a line from the mark on the opposite bearing, 198°.",
+    "The lines meet near 47°29.9'N 014°00.2'W. The ship was 0.08 nm from there."
   ]
 }

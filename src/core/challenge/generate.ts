@@ -8,9 +8,14 @@ import { bearingFix } from './templates/bearingFix';
 import type { ChallengeTemplate } from './templates/common';
 import { distanceOff } from './templates/distanceOff';
 import { drLog } from './templates/drLog';
+import { simpleBearings, simpleDr, simpleRange } from './templates/simple';
 import type { Challenge, Difficulty } from './types';
 
 export const TEMPLATES: Record<string, ChallengeTemplate> = {
+  [simpleDr.id]: simpleDr,
+  [simpleBearings.id]: simpleBearings,
+  [simpleRange.id]: simpleRange,
+  // Classic templates with compass conversion and several tasks, kept for a later "pro" mode.
   [drLog.id]: drLog,
   [bearingFix.id]: bearingFix,
   [distanceOff.id]: distanceOff,
@@ -18,13 +23,13 @@ export const TEMPLATES: Record<string, ChallengeTemplate> = {
 
 /** Weekly rhythm: theme and difficulty by weekday (concept.md §4.4). */
 export const WEEKLY_SCHEDULE: Record<Weekday, { template: string; difficulty: Difficulty }> = {
-  Mon: { template: drLog.id, difficulty: 1 },
-  Tue: { template: bearingFix.id, difficulty: 1 },
-  Wed: { template: drLog.id, difficulty: 2 },
-  Thu: { template: distanceOff.id, difficulty: 2 },
-  Fri: { template: bearingFix.id, difficulty: 2 },
-  Sat: { template: distanceOff.id, difficulty: 3 },
-  Sun: { template: bearingFix.id, difficulty: 3 },
+  Mon: { template: simpleDr.id, difficulty: 1 },
+  Tue: { template: simpleBearings.id, difficulty: 1 },
+  Wed: { template: simpleRange.id, difficulty: 1 },
+  Thu: { template: simpleDr.id, difficulty: 2 },
+  Fri: { template: simpleBearings.id, difficulty: 2 },
+  Sat: { template: simpleBearings.id, difficulty: 3 },
+  Sun: { template: simpleDr.id, difficulty: 3 },
 };
 
 const MAX_ATTEMPTS = 500;

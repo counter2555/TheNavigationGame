@@ -156,6 +156,8 @@ export const bearingFix: ChallengeTemplate = {
         `At ${time} you take bearings of charted marks with the hand-bearing compass. ` +
         `Variation is ${fmtVar(region.variationDeg)}. Your DR is marked on the chart, but the ` +
         'tide has been stronger than expected, so trust the bearings, not the DR.',
+      clues: [],
+      maxTries: 1,
       knownPositions: [{ label: `DR ${time}`, pos: drPos, kind: 'dr' }],
       log: [],
       observations,

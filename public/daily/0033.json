@@ -1,125 +1,66 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 33,
   "date": "2026-12-30",
   "engine": "0.1.0",
-  "template": "dr-log",
+  "template": "simple-range",
   "seed": 1154878228,
-  "difficulty": 2,
+  "difficulty": 1,
   "disciplines": [
-    "dr"
+    "range"
   ],
-  "title": "Dead reckoning from the log",
+  "title": "Bearing and distance",
   "regionId": "merrow-sound",
-  "briefing": "You took a departure fix at 07:00 and have steered by the steering compass since. Work up your dead-reckoning position from the log extract. Variation is 4°W (see the compass rose); take deviation from the card. Assume no current and no leeway.",
-  "knownPositions": [
+  "briefing": "At 11:10 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "knownPositions": [],
+  "clues": [
     {
-      "label": "Departure fix 07:00",
-      "pos": {
-        "lat": 47.445667136786504,
-        "lon": -13.93921661535278
-      },
-      "kind": "fix"
+      "kind": "range",
+      "time": "11:10",
+      "mark": "Skerrow Beacon",
+      "bearing": 347,
+      "distanceNm": 4.9,
+      "text": "Skerrow Beacon bears 347°, 4.9 nm away.",
+      "line": {
+        "a": {
+          "lat": 47.566,
+          "lon": -14.097
+        },
+        "b": {
+          "lat": 47.4864264447092,
+          "lon": -14.069793882488312
+        }
+      }
     }
   ],
-  "log": [
-    {
-      "time": "07:00",
-      "compassCourse": 352,
-      "logNm": 0,
-      "remark": "Departure fix. Log set to 0.0."
-    },
-    {
-      "time": "07:30",
-      "compassCourse": 302,
-      "logNm": 3,
-      "remark": "Altered course."
-    },
-    {
-      "time": "08:20",
-      "compassCourse": 26,
-      "logNm": 8,
-      "remark": "Altered course."
-    },
-    {
-      "time": "08:50",
-      "compassCourse": null,
-      "logNm": 10.8,
-      "remark": "DR wanted."
-    }
-  ],
+  "maxTries": 3,
+  "log": [],
   "observations": [],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": 0
-    },
-    {
-      "heading": 45,
-      "deviation": -1.6
-    },
-    {
-      "heading": 90,
-      "deviation": -2.5
-    },
-    {
-      "heading": 135,
-      "deviation": -2.3
-    },
-    {
-      "heading": 180,
-      "deviation": -1
-    },
-    {
-      "heading": 225,
-      "deviation": 0.6
-    },
-    {
-      "heading": 270,
-      "deviation": 1.5
-    },
-    {
-      "heading": 315,
-      "deviation": 1.3
-    }
-  ],
+  "deviationCard": [],
   "kit": [
     "plotter",
+    "protractor",
     "scale-rule",
     "dividers"
   ],
-  "missing": [
-    "protractor"
-  ],
+  "missing": [],
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "Your first leg was steered at 352°C. What true course (°T) is that?",
-      "truth": 348.27348023629094,
-      "tolerance": 1,
-      "explanation": "352°C + 0.3°E deviation − 4°W variation = 348°T. East is added, west is subtracted when going from compass to true."
-    },
-    {
-      "id": "dr",
+      "id": "position",
       "type": "position",
-      "prompt": "Plot your DR position at 08:50.",
+      "prompt": "Where is the ship at 11:10?",
       "truth": {
-        "lat": 47.57915541214875,
-        "lon": -14.036816069346969
+        "lat": 47.4864264447092,
+        "lon": -14.069793882488312
       },
-      "truthLabel": "DR 08:50",
-      "tolerance": 0.3,
-      "explanation": "Plotting every leg from the departure fix gives the DR at 47°34.7'N 014°02.2'W."
+      "truthLabel": "Ship 11:10",
+      "tolerance": 0.2,
+      "explanation": "From Skerrow Beacon, go the opposite way (167°) for 4.9 nm."
     }
   ],
   "solution": [
-    "Leg 1: 352°C, deviation 0.2°E, variation 4°W → 348°T for 3.0 nm (difference of the log readings).",
-    "Leg 2: 302°C, deviation 1.4°E, variation 4°W → 299°T for 5.0 nm (difference of the log readings).",
-    "Leg 3: 026°C, deviation 0.9°W, variation 4°W → 021°T for 2.8 nm (difference of the log readings).",
-    "Lay off each leg from the end of the previous one, starting at the departure fix.",
-    "DR at 08:50: 47°34.7'N 014°02.2'W."
+    "The mark bears 347° from the ship, so the ship bears 167° from the mark.",
+    "Draw that line from Skerrow Beacon and measure 4.9 nm along it: 47°29.2'N 014°04.2'W."
   ]
 }

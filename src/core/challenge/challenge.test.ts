@@ -5,6 +5,10 @@ import { generateDaily, validateChallenge } from './generate';
 import { drawKit, kitCovers } from './kit';
 import { overallScore, ratingFor, scoreFor, scoreTask } from './scoring';
 import { buildShareText } from './share';
+import { bearingFix } from './templates/bearingFix';
+import { distanceOff } from './templates/distanceOff';
+import { drLog } from './templates/drLog';
+import { directionHint, isFinished, triesScore } from './tries';
 import { isOpenWater } from './templates/common';
 
 describe('daily numbering', () => {
@@ -99,8 +103,11 @@ describe('daily generation', () => {
   it('follows the weekly rhythm', () => {
     for (const p of puzzles) {
       const weekday = weekdayOf(dateForPuzzle(p.id));
-      if (weekday === 'Mon') expect(p.template).toBe('dr-log');
-      if (weekday === 'Sat') expect(p.template).toBe('distance-off');
+      if (weekday === 'Mon') expect(p.template).toBe('simple-dr');
+      if (weekday === 'Wed') expect(p.template).toBe('simple-range');
+      expect(p.tasks).toHaveLength(1);
+      expect(p.maxTries).toBe(3);
+      expect(p.clues.length).toBeGreaterThan(0);
     }
   });
 
@@ -110,8 +117,8 @@ describe('daily generation', () => {
     }
   });
 
-  it('varies the kit across days', () => {
-    expect(new Set(puzzles.map((p) => p.missing.join(','))).size).toBeGreaterThan(3);
+  it('varies the template across the week', () => {
+    expect(new Set(puzzles.map((p) => p.template)).size).toBe(3);
   });
 
   it('builds a spoiler-free share text', () => {
@@ -132,5 +139,63 @@ describe('daily generation', () => {
     expect(text).toContain('🔥 3');
     expect(text).not.toMatch(/\d+°\d/); // no lat/lon
     expect(overallScore(results)).toBeGreaterThan(0);
+  });
+});
+
+describe('tries', () => {
+  const task = {
+    id: 'p',
+    type: 'position' as const,
+    prompt: '',
+    truth: { lat: 47.5, lon: -14 },
+    truthLabel: '',
+    tolerance: 0.3,
+    explanation: '',
+  };
+  const at = (dLat: number) =>
+    scoreTask(task, { type: 'position', pos: { lat: 47.5 + dLat, lon: -14 } });
+
+  it('finishes when solved or out of tries', () => {
+    expect(isFinished([at(0.05)], 3)).toBe(false);
+    expect(isFinished([at(0.05), at(0.001)], 3)).toBe(true);
+    expect(isFinished([at(0.05), at(0.04), at(0.03)], 3)).toBe(true);
+  });
+
+  it('costs points for extra tries', () => {
+    expect(triesScore([at(0)])).toBe(100);
+    expect(triesScore([at(0.05), at(0)])).toBe(90);
+  });
+
+  it('points from the guess to the ship', () => {
+    expect(directionHint({ lat: 47.4, lon: -14 }, { lat: 47.5, lon: -14 }).name).toBe('north');
+    expect(directionHint({ lat: 47.5, lon: -13.9 }, { lat: 47.4, lon: -14.1 }).name).toBe(
+      'south-west',
+    );
+  });
+});
+
+describe('classic templates', () => {
+  it('still generate valid puzzles for a later pro mode', () => {
+    for (const template of [drLog, bearingFix, distanceOff]) {
+      let found = 0;
+      for (let seed = 1; seed <= 6; seed++) {
+        const ctx = {
+          id: seed,
+          date: '2027-01-01',
+          seed,
+          difficulty: 2 as const,
+          region: merrowSoundRegion,
+        };
+        for (let attempt = 0; attempt < 300; attempt++) {
+          const c = template.generate(ctx, attempt);
+          // Like the daily generator: retry until the reference solver accepts the puzzle.
+          if (c && validateChallenge(c).length === 0) {
+            found++;
+            break;
+          }
+        }
+      }
+      expect(found, template.id).toBe(6);
+    }
   });
 });

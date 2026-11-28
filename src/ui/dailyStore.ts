@@ -5,7 +5,8 @@ import type { Rating, TaskResult } from '../core/challenge/scoring';
  * localStorage and every access is guarded, so the game still works in private windows.
  */
 
-const PREFIX = 'navgame:daily:';
+// v2: simple dailies with tries. Older progress (multi-task puzzles) is ignored.
+const PREFIX = 'navgame:daily2:';
 
 export interface Progress {
   results: TaskResult[];

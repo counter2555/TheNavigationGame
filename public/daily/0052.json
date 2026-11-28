@@ -1,118 +1,92 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 52,
   "date": "2027-01-18",
   "engine": "0.1.0",
-  "template": "dr-log",
+  "template": "simple-dr",
   "seed": 1037140705,
   "difficulty": 1,
   "disciplines": [
     "dr"
   ],
-  "title": "Dead reckoning from the log",
+  "title": "Two legs from a known start",
   "regionId": "merrow-sound",
-  "briefing": "You took a departure fix at 06:00 and have steered by the steering compass since. Work up your dead-reckoning position from the log extract. Variation is 4°W (see the compass rose); take deviation from the card. Assume no current and no leeway.",
+  "briefing": "At 09:20 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
   "knownPositions": [
     {
-      "label": "Departure fix 06:00",
+      "label": "Start 09:20",
       "pos": {
-        "lat": 47.6051916127326,
-        "lon": -13.965194924222306
+        "lat": 47.47681296940427,
+        "lon": -14.135114575223998
       },
       "kind": "fix"
     }
   ],
-  "log": [
+  "clues": [
     {
-      "time": "06:00",
-      "compassCourse": 197,
-      "logNm": 0,
-      "remark": "Departure fix. Log set to 0.0."
+      "kind": "leg",
+      "time": "09:20",
+      "course": 130,
+      "distanceNm": 2,
+      "text": "09:20 Sailed 130° for 2.0 nm.",
+      "line": {
+        "a": {
+          "lat": 47.47681296940427,
+          "lon": -14.135114575223998
+        },
+        "b": {
+          "lat": 47.455386715748055,
+          "lon": -14.097342650147112
+        }
+      }
     },
     {
-      "time": "06:40",
-      "compassCourse": 97,
-      "logNm": 4,
-      "remark": "Altered course."
-    },
-    {
-      "time": "07:30",
-      "compassCourse": null,
-      "logNm": 8.6,
-      "remark": "DR wanted."
+      "kind": "leg",
+      "time": "09:40",
+      "course": 45,
+      "distanceNm": 2.5,
+      "text": "09:40 Sailed 045° for 2.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.455386715748055,
+          "lon": -14.097342650147112
+        },
+        "b": {
+          "lat": 47.48484949829749,
+          "lon": -14.05375701514211
+        }
+      }
     }
   ],
+  "maxTries": 3,
+  "log": [],
   "observations": [],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": -0.5
-    },
-    {
-      "heading": 45,
-      "deviation": -1.2
-    },
-    {
-      "heading": 90,
-      "deviation": -1.5
-    },
-    {
-      "heading": 135,
-      "deviation": -1.2
-    },
-    {
-      "heading": 180,
-      "deviation": -0.5
-    },
-    {
-      "heading": 225,
-      "deviation": 0.2
-    },
-    {
-      "heading": 270,
-      "deviation": 0.5
-    },
-    {
-      "heading": 315,
-      "deviation": 0.2
-    }
-  ],
+  "deviationCard": [],
   "kit": [
     "plotter",
     "protractor",
+    "scale-rule",
     "dividers"
   ],
-  "missing": [
-    "scale-rule"
-  ],
+  "missing": [],
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "Your first leg was steered at 197°C. What true course (°T) is that?",
-      "truth": 192.79237170472274,
-      "tolerance": 1,
-      "explanation": "197°C − 0.2°W deviation − 4°W variation = 193°T. East is added, west is subtracted when going from compass to true."
-    },
-    {
-      "id": "dr",
+      "id": "position",
       "type": "position",
-      "prompt": "Plot your DR position at 07:30.",
+      "prompt": "Where is the ship at 10:05?",
       "truth": {
-        "lat": 47.53816282008352,
-        "lon": -13.87354816795684
+        "lat": 47.48484949829749,
+        "lon": -14.05375701514211
       },
-      "truthLabel": "DR 07:30",
+      "truthLabel": "Ship 10:05",
       "tolerance": 0.3,
-      "explanation": "Plotting every leg from the departure fix gives the DR at 47°32.3'N 013°52.4'W."
+      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
     }
   ],
   "solution": [
-    "Leg 1: 197°C, deviation 0.2°W, variation 4°W → 193°T for 4.0 nm (difference of the log readings).",
-    "Leg 2: 097°C, deviation 1.5°W, variation 4°W → 092°T for 4.6 nm (difference of the log readings).",
-    "Lay off each leg from the end of the previous one, starting at the departure fix.",
-    "DR at 07:30: 47°32.3'N 013°52.4'W."
+    "Leg 1: Sailed 130° for 2.0 nm.",
+    "Leg 2: Sailed 045° for 2.5 nm.",
+    "The ship is at 47°29.1'N 014°03.2'W."
   ]
 }

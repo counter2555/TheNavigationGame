@@ -54,6 +54,20 @@ The **primary** audience for the launch is the first group: curious people with 
 
 ## 4. The Daily Fix
 
+### 4.0 Launch Format: Keep It Simple
+
+Feedback on the first version: several tasks per day, compass conversions and a random kit were too much for newcomers. The daily therefore launches in a much simpler form, in the spirit of Tradle:
+
+- **One question per day:** "Where is the ship at 10:20?" The answer is a tap on the chart.
+- **Three tries.** After a miss the game shows how far off the mark was and in which direction the ship lies (⬆️ ↗️ ➡️ …).
+- **Everything in degrees true.** No variation, no deviation card, no compass courses.
+- **Clues in plain language** ("Skerrow Beacon bears 172°", "Sailed 215° for 4.0 nm"), each with a **✏️ Draw** button that puts the line on the chart. Players who want the craft can draw the lines themselves with the pencil.
+- **Full kit every day.** The pencil always shows angle and distance.
+- **Three simple templates:** dead reckoning from a known start (2–4 legs), cross bearings (3 marks, or 2 in haze) and bearing plus distance (radar).
+- **Share card:** one square per try plus the final distance, e.g. 🟧🟩 0.4 nm.
+
+The richer design in the rest of this section (several tasks, magnetic and compass bearings, kit restrictions, celestial work) remains the plan for **harder days and a later "pro" mode**. The classic templates already exist in the code and are kept working by tests.
+
 ### 4.1 Daily Loop
 
 ```

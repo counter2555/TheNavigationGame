@@ -101,22 +101,21 @@
       <div class="help card">
         <h2 id="help-title">How to play</h2>
         <p>
-          Every day there is one navigation puzzle, the same for everyone. There is no GPS: work out
-          where you are with the chart, the compass and the log.
+          A ship has lost its GPS. Every day there is one new puzzle, the same for everyone:
+          <strong>find the ship on the chart.</strong>
         </p>
         <ul>
-          <li>Read the <strong>briefing</strong>: what happened, what you have, what you see.</li>
+          <li>Read the clues, for example “Lighthouse bears 045°”.</li>
+          <li>Tap <strong>✏️ Draw</strong> to put each clue on the chart as a line.</li>
+          <li>Where the lines meet or end, that's the ship. Tap the chart there.</li>
           <li>
-            Use the <strong>pencil</strong> to draw lines on the chart. Depending on
-            <strong>today's kit</strong> it shows angles and distances; some tools may be missing.
+            You have <strong>3 tries</strong>. After a miss you see how far off you were and in
+            which direction the ship is.
           </li>
-          <li>Answer each <strong>task</strong>. You get one try, then the truth is revealed.</li>
-          <li>Rated against what an expert could do: 🟩 expert · 🟨 good · 🟧 rough · 🟥 off.</li>
-          <li>Share your result. It never shows where the ship was.</li>
+          <li>🟩 spot on · 🟨 close · 🟧 roughly · 🟥 far off. Share your result with friends.</li>
         </ul>
         <p class="muted">
-          Tip: going from compass to true, add easterly and subtract westerly deviation and
-          variation. Lines snap to charted marks.
+          Directions are degrees clockwise from north: 0° north, 90° east, 180° south, 270° west.
         </p>
         <button class="primary" onclick={closeHelp}>Let's go</button>
       </div>

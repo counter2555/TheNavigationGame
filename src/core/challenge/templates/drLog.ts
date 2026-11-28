@@ -97,6 +97,8 @@ export const drLog: ChallengeTemplate = {
         `since. Work up your dead-reckoning position from the log extract. Variation is ` +
         `${fmtVar(region.variationDeg)} (see the compass rose); take deviation from the card. ` +
         'Assume no current and no leeway.',
+      clues: [],
+      maxTries: 1,
       knownPositions: [{ label: `Departure fix ${clock(startMin)}`, pos: start, kind: 'fix' }],
       log,
       observations: [],

@@ -1,128 +1,83 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 29,
   "date": "2026-12-26",
   "engine": "0.1.0",
-  "template": "distance-off",
+  "template": "simple-bearings",
   "seed": 986954943,
   "difficulty": 3,
   "disciplines": [
-    "distance-off"
+    "bearings"
   ],
-  "title": "Doubling the angle on the bow",
+  "title": "Two bearings in haze",
   "regionId": "merrow-sound",
-  "briefing": "You are running along the coast on a steady course and want to know how far off Skerrow Beacon you pass. You note when the mark is 30° and then 60° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
+  "briefing": "At 09:10 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
   "knownPositions": [],
-  "log": [
+  "clues": [
     {
-      "time": "17:00",
-      "compassCourse": 10,
-      "logNm": 2.5,
-      "remark": "Skerrow Beacon 30° on the starboard bow."
-    },
-    {
-      "time": "17:27",
-      "compassCourse": 10,
-      "logNm": 5.6,
-      "remark": "Skerrow Beacon 60° on the starboard bow."
-    }
-  ],
-  "observations": [
-    {
-      "time": "17:00",
+      "kind": "bearing",
+      "time": "09:10",
       "mark": "Skerrow Beacon",
-      "reading": "30° on the starboard bow",
-      "kind": "bow-angle",
-      "value": 30,
-      "side": "starboard"
+      "bearing": 116,
+      "text": "Skerrow Beacon bears 116°.",
+      "line": {
+        "a": {
+          "lat": 47.566,
+          "lon": -14.097
+        },
+        "b": {
+          "lat": 47.60183291878188,
+          "lon": -14.20592116181541
+        }
+      }
     },
     {
-      "time": "17:27",
-      "mark": "Skerrow Beacon",
-      "reading": "60° on the starboard bow",
-      "kind": "bow-angle",
-      "value": 60,
-      "side": "starboard"
+      "kind": "bearing",
+      "time": "09:10",
+      "mark": "St Brannoc Spire",
+      "bearing": 37,
+      "text": "St Brannoc Spire bears 037°.",
+      "line": {
+        "a": {
+          "lat": 47.69,
+          "lon": -14.06
+        },
+        "b": {
+          "lat": 47.57120748367252,
+          "lon": -14.19283216037087
+        }
+      }
     }
   ],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": 1
-    },
-    {
-      "heading": 45,
-      "deviation": 0.4
-    },
-    {
-      "heading": 90,
-      "deviation": -1
-    },
-    {
-      "heading": 135,
-      "deviation": -2.4
-    },
-    {
-      "heading": 180,
-      "deviation": -3
-    },
-    {
-      "heading": 225,
-      "deviation": -2.4
-    },
-    {
-      "heading": 270,
-      "deviation": -1
-    },
-    {
-      "heading": 315,
-      "deviation": 0.4
-    }
-  ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
+  "deviationCard": [],
   "kit": [
-    "protractor",
-    "scale-rule"
-  ],
-  "missing": [
     "plotter",
+    "protractor",
+    "scale-rule",
     "dividers"
   ],
+  "missing": [],
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "You were steering 010°C. What true course is that?",
-      "truth": 6.969615506024416,
-      "tolerance": 1,
-      "explanation": "010°C with deviation from the card and 4°W variation gives 007°T."
-    },
-    {
-      "id": "distance",
-      "type": "distance",
-      "prompt": "How far off Skerrow Beacon were you at 17:27?",
-      "truth": 3.0999999999998593,
-      "tolerance": 0.15,
-      "explanation": "The bow angle doubled from 30° to 60°, so the distance off equals the distance run: 5.6 − 2.5 = 3.1 nm."
-    },
-    {
       "id": "position",
       "type": "position",
-      "prompt": "Plot your position at 17:27.",
+      "prompt": "Where is the ship at 09:10?",
       "truth": {
-        "lat": 47.54578700665887,
-        "lon": -14.167456028242952
+        "lat": 47.59186085815308,
+        "lon": -14.171869604103268
       },
-      "truthLabel": "Position 17:27",
+      "truthLabel": "Ship 09:10",
       "tolerance": 0.25,
-      "explanation": "Skerrow Beacon bore 067°T at 3.1 nm: 47°32.7'N 014°10.0'W."
+      "explanation": "Two lines cross at one point, but with no third line there is nothing to check them against."
     }
   ],
   "solution": [
-    "True course: 010°C → 007°T.",
-    "Distance run between the bearings: 5.6 − 2.5 = 3.1 nm.",
-    "The angle on the bow doubled (30° → 60°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 3.1 nm.",
-    "At 17:27 the mark bore 067°T. Lay off 3.1 nm from the mark on the reciprocal 247°T."
+    "Skerrow Beacon bears 116°. Draw a line from the mark on the opposite bearing, 296°.",
+    "St Brannoc Spire bears 037°. Draw a line from the mark on the opposite bearing, 217°.",
+    "The lines meet near 47°35.4'N 014°10.3'W. The ship was 0.09 nm from there."
   ]
 }

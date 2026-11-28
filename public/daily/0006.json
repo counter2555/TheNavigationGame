@@ -1,84 +1,84 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 6,
   "date": "2026-12-03",
   "engine": "0.1.0",
-  "template": "distance-off",
+  "template": "simple-dr",
   "seed": 1740242256,
   "difficulty": 2,
   "disciplines": [
-    "distance-off"
+    "dr"
   ],
-  "title": "Four-point bearing",
+  "title": "3 legs from a known start",
   "regionId": "merrow-sound",
-  "briefing": "You are running along the coast on a steady course and want to know how far off Skerrow Beacon you pass. You note when the mark is 45° and then 90° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
-  "knownPositions": [],
-  "log": [
+  "briefing": "At 09:00 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
+  "knownPositions": [
     {
-      "time": "14:00",
-      "compassCourse": 166,
-      "logNm": 10.5,
-      "remark": "Skerrow Beacon 45° on the port bow."
-    },
-    {
-      "time": "14:21",
-      "compassCourse": 166,
-      "logNm": 12.4,
-      "remark": "Skerrow Beacon 90° on the port bow."
+      "label": "Start 09:00",
+      "pos": {
+        "lat": 47.50776728838682,
+        "lon": -14.021603318816052
+      },
+      "kind": "fix"
     }
   ],
-  "observations": [
+  "clues": [
     {
-      "time": "14:00",
-      "mark": "Skerrow Beacon",
-      "reading": "45° on the port bow",
-      "kind": "bow-angle",
-      "value": 45,
-      "side": "port"
+      "kind": "leg",
+      "time": "09:00",
+      "course": 50,
+      "distanceNm": 2.5,
+      "text": "09:00 Sailed 050° for 2.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.50776728838682,
+          "lon": -14.021603318816052
+        },
+        "b": {
+          "lat": 47.5345501054571,
+          "lon": -13.974338882661527
+        }
+      }
     },
     {
-      "time": "14:21",
-      "mark": "Skerrow Beacon",
-      "reading": "90° on the port bow",
-      "kind": "bow-angle",
-      "value": 90,
-      "side": "port"
+      "kind": "leg",
+      "time": "09:25",
+      "course": 10,
+      "distanceNm": 1.5,
+      "text": "09:25 Sailed 010° for 1.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.5345501054571,
+          "lon": -13.974338882661527
+        },
+        "b": {
+          "lat": 47.55917029928239,
+          "lon": -13.967907344530232
+        }
+      }
+    },
+    {
+      "kind": "leg",
+      "time": "09:40",
+      "course": 310,
+      "distanceNm": 2.5,
+      "text": "09:40 Sailed 310° for 2.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.55917029928239,
+          "lon": -13.967907344530232
+        },
+        "b": {
+          "lat": 47.58595311635267,
+          "lon": -14.01521815464298
+        }
+      }
     }
   ],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": -1.5
-    },
-    {
-      "heading": 45,
-      "deviation": -2.1
-    },
-    {
-      "heading": 90,
-      "deviation": -1.5
-    },
-    {
-      "heading": 135,
-      "deviation": 0
-    },
-    {
-      "heading": 180,
-      "deviation": 1.5
-    },
-    {
-      "heading": 225,
-      "deviation": 2.1
-    },
-    {
-      "heading": 270,
-      "deviation": 1.5
-    },
-    {
-      "heading": 315,
-      "deviation": 0
-    }
-  ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
+  "deviationCard": [],
   "kit": [
     "plotter",
     "protractor",
@@ -89,39 +89,22 @@
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "You were steering 166°C. What true course is that?",
-      "truth": 163.0925607460145,
-      "tolerance": 1,
-      "explanation": "166°C with deviation from the card and 4°W variation gives 163°T."
-    },
-    {
-      "id": "distance",
-      "type": "distance",
-      "prompt": "How far off Skerrow Beacon were you at 14:21?",
-      "truth": 1.89999999999734,
-      "tolerance": 0.15,
-      "explanation": "The bow angle doubled from 45° to 90°, so the distance off equals the distance run: 12.4 − 10.5 = 1.9 nm."
-    },
-    {
       "id": "position",
       "type": "position",
-      "prompt": "Plot your position at 14:21.",
+      "prompt": "Where is the ship at 10:05?",
       "truth": {
-        "lat": 47.5567904965948,
-        "lon": -14.141899097249365
+        "lat": 47.58595311635267,
+        "lon": -14.01521815464298
       },
-      "truthLabel": "Position 14:21",
-      "tolerance": 0.25,
-      "explanation": "Skerrow Beacon bore 073°T at 1.9 nm: 47°33.4'N 014°08.5'W."
+      "truthLabel": "Ship 10:05",
+      "tolerance": 0.3,
+      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
     }
   ],
   "solution": [
-    "True course: 166°C → 163°T.",
-    "Distance run between the bearings: 12.4 − 10.5 = 1.9 nm.",
-    "The angle on the bow doubled (45° → 90°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 1.9 nm.",
-    "At 14:21 the mark bore 073°T. Lay off 1.9 nm from the mark on the reciprocal 253°T."
+    "Leg 1: Sailed 050° for 2.5 nm.",
+    "Leg 2: Sailed 010° for 1.5 nm.",
+    "Leg 3: Sailed 310° for 2.5 nm.",
+    "The ship is at 47°35.2'N 014°00.9'W."
   ]
 }

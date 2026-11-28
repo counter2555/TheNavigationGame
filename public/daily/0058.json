@@ -1,92 +1,128 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 58,
   "date": "2027-01-24",
   "engine": "0.1.0",
-  "template": "bearing-fix",
+  "template": "simple-dr",
   "seed": 869364515,
   "difficulty": 3,
   "disciplines": [
-    "bearings"
+    "dr"
   ],
-  "title": "Two-bearing fix in haze",
+  "title": "4 legs from a known start",
   "regionId": "merrow-sound",
-  "briefing": "At 14:30 you take bearings of charted marks with the hand-bearing compass. Variation is 4°W. Your DR is marked on the chart, but the tide has been stronger than expected, so trust the bearings, not the DR.",
+  "briefing": "At 07:50 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
   "knownPositions": [
     {
-      "label": "DR 14:30",
+      "label": "Start 07:50",
       "pos": {
-        "lat": 47.61304136627992,
-        "lon": -14.09406069490197
+        "lat": 47.50652881336864,
+        "lon": -13.987029537046329
       },
-      "kind": "dr"
+      "kind": "fix"
     }
   ],
-  "log": [],
-  "observations": [
+  "clues": [
     {
-      "time": "14:30",
-      "mark": "Merrow Head Lt",
-      "reading": "318°M",
-      "kind": "magnetic-bearing",
-      "value": 318
+      "kind": "leg",
+      "time": "07:50",
+      "course": 35,
+      "distanceNm": 4,
+      "text": "07:50 Sailed 035° for 4.0 nm.",
+      "line": {
+        "a": {
+          "lat": 47.50652881336864,
+          "lon": -13.987029537046329
+        },
+        "b": {
+          "lat": 47.56113894965458,
+          "lon": -13.930392986995656
+        }
+      }
     },
     {
-      "time": "14:30",
-      "mark": "Gull Haven Water Tower",
-      "reading": "074°M",
-      "kind": "magnetic-bearing",
-      "value": 74
+      "kind": "leg",
+      "time": "08:30",
+      "course": 255,
+      "distanceNm": 3,
+      "text": "08:30 Sailed 255° for 3.0 nm.",
+      "line": {
+        "a": {
+          "lat": 47.56113894965458,
+          "lon": -13.930392986995656
+        },
+        "b": {
+          "lat": 47.54819799739944,
+          "lon": -14.001955089087744
+        }
+      }
+    },
+    {
+      "kind": "leg",
+      "time": "09:00",
+      "course": 165,
+      "distanceNm": 1.5,
+      "text": "09:00 Sailed 165° for 1.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.54819799739944,
+          "lon": -14.001955089087744
+        },
+        "b": {
+          "lat": 47.52404985174222,
+          "lon": -13.992370976442032
+        }
+      }
+    },
+    {
+      "kind": "leg",
+      "time": "09:15",
+      "course": 315,
+      "distanceNm": 2.5,
+      "text": "09:15 Sailed 315° for 2.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.52404985174222,
+          "lon": -13.992370976442032
+        },
+        "b": {
+          "lat": 47.55351263429166,
+          "lon": -14.036013659897577
+        }
+      }
     }
   ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
   "deviationCard": [],
   "kit": [
+    "plotter",
     "protractor",
+    "scale-rule",
     "dividers"
   ],
-  "missing": [
-    "plotter",
-    "scale-rule"
-  ],
-  "conditions": [
-    "🌫️ haze"
-  ],
+  "missing": [],
+  "conditions": [],
   "tasks": [
     {
-      "id": "convert",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "Merrow Head Lt bore 318°M. What is that in degrees true?",
-      "truth": 314,
-      "tolerance": 0.5,
-      "explanation": "318°M − 4°W variation = 314°T. The hand-bearing compass has no deviation."
-    },
-    {
-      "id": "fix",
+      "id": "position",
       "type": "position",
-      "prompt": "Plot the bearings and mark your fix at 14:30.",
+      "prompt": "Where is the ship at 09:40?",
       "truth": {
-        "lat": 47.61670336214593,
-        "lon": -14.067956118565053
+        "lat": 47.55351263429166,
+        "lon": -14.036013659897577
       },
-      "truthLabel": "True position 14:30",
-      "tolerance": 0.6,
-      "explanation": "The lines cross at about 47°37.1'N 014°03.5'W. The true position was 0.40 nm away: hand-bearing compass readings are only good to about ±2°."
-    },
-    {
-      "id": "course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "From your fix, what is the true bearing of Gull Haven fairway?",
-      "truth": 84.71069366924966,
-      "tolerance": 2,
-      "explanation": "From the true position, Gull Haven fairway bears 085°T."
+      "truthLabel": "Ship 09:40",
+      "tolerance": 0.3,
+      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
     }
   ],
   "solution": [
-    "Merrow Head Lt: 318°M → 314°T. Draw the line from the mark on the reciprocal, 134°T.",
-    "Gull Haven Water Tower: 074°M → 070°T. Draw the line from the mark on the reciprocal, 250°T.",
-    "Two lines give a fix where they cross. Without a third line there is no check on errors.",
-    "Expert fix: 47°37.1'N 014°03.5'W."
+    "Leg 1: Sailed 035° for 4.0 nm.",
+    "Leg 2: Sailed 255° for 3.0 nm.",
+    "Leg 3: Sailed 165° for 1.5 nm.",
+    "Leg 4: Sailed 315° for 2.5 nm.",
+    "The ship is at 47°33.2'N 014°02.2'W."
   ]
 }

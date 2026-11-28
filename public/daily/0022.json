@@ -1,84 +1,58 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 22,
   "date": "2026-12-19",
   "engine": "0.1.0",
-  "template": "distance-off",
+  "template": "simple-bearings",
   "seed": 1137953514,
   "difficulty": 3,
   "disciplines": [
-    "distance-off"
+    "bearings"
   ],
-  "title": "Doubling the angle on the bow",
+  "title": "Two bearings in haze",
   "regionId": "merrow-sound",
-  "briefing": "You are running along the coast on a steady course and want to know how far off St Brannoc Spire you pass. You note when the mark is 30° and then 60° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
+  "briefing": "At 17:00 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
   "knownPositions": [],
-  "log": [
+  "clues": [
     {
-      "time": "15:30",
-      "compassCourse": 56,
-      "logNm": 4,
-      "remark": "St Brannoc Spire 30° on the port bow."
+      "kind": "bearing",
+      "time": "17:00",
+      "mark": "Merrow Head Lt",
+      "bearing": 17,
+      "text": "Merrow Head Lt bears 017°.",
+      "line": {
+        "a": {
+          "lat": 47.678,
+          "lon": -14.15
+        },
+        "b": {
+          "lat": 47.539887985551324,
+          "lon": -14.212631152014836
+        }
+      }
     },
     {
-      "time": "16:03",
-      "compassCourse": 56,
-      "logNm": 7,
-      "remark": "St Brannoc Spire 60° on the port bow."
+      "kind": "bearing",
+      "time": "17:00",
+      "mark": "Skerrow Beacon",
+      "bearing": 87,
+      "text": "Skerrow Beacon bears 087°.",
+      "line": {
+        "a": {
+          "lat": 47.566,
+          "lon": -14.097
+        },
+        "b": {
+          "lat": 47.56086642801036,
+          "lon": -14.242166315920684
+        }
+      }
     }
   ],
-  "observations": [
-    {
-      "time": "15:30",
-      "mark": "St Brannoc Spire",
-      "reading": "30° on the port bow",
-      "kind": "bow-angle",
-      "value": 30,
-      "side": "port"
-    },
-    {
-      "time": "16:03",
-      "mark": "St Brannoc Spire",
-      "reading": "60° on the port bow",
-      "kind": "bow-angle",
-      "value": 60,
-      "side": "port"
-    }
-  ],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": 1
-    },
-    {
-      "heading": 45,
-      "deviation": 1.1
-    },
-    {
-      "heading": 90,
-      "deviation": 0.5
-    },
-    {
-      "heading": 135,
-      "deviation": -0.4
-    },
-    {
-      "heading": 180,
-      "deviation": -1
-    },
-    {
-      "heading": 225,
-      "deviation": -1.1
-    },
-    {
-      "heading": 270,
-      "deviation": -0.5
-    },
-    {
-      "heading": 315,
-      "deviation": 0.4
-    }
-  ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
+  "deviationCard": [],
   "kit": [
     "plotter",
     "protractor",
@@ -89,39 +63,21 @@
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "You were steering 056°C. What true course is that?",
-      "truth": 52.97371168974827,
-      "tolerance": 1,
-      "explanation": "056°C with deviation from the card and 4°W variation gives 053°T."
-    },
-    {
-      "id": "distance",
-      "type": "distance",
-      "prompt": "How far off St Brannoc Spire were you at 16:03?",
-      "truth": 2.9999999999999907,
-      "tolerance": 0.15,
-      "explanation": "The bow angle doubled from 30° to 60°, so the distance off equals the distance run: 7.0 − 4.0 = 3.0 nm."
-    },
-    {
       "id": "position",
       "type": "position",
-      "prompt": "Plot your position at 16:03.",
+      "prompt": "Where is the ship at 17:00?",
       "truth": {
-        "lat": 47.640375493431236,
-        "lon": -14.050918212084099
+        "lat": 47.56454292441485,
+        "lon": -14.205298341298477
       },
-      "truthLabel": "Position 16:03",
-      "tolerance": 0.25,
-      "explanation": "St Brannoc Spire bore 353°T at 3.0 nm: 47°38.4'N 014°03.1'W."
+      "truthLabel": "Ship 17:00",
+      "tolerance": 0.3,
+      "explanation": "Two lines cross at one point, but with no third line there is nothing to check them against."
     }
   ],
   "solution": [
-    "True course: 056°C → 053°T.",
-    "Distance run between the bearings: 7.0 − 4.0 = 3.0 nm.",
-    "The angle on the bow doubled (30° → 60°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 3.0 nm.",
-    "At 16:03 the mark bore 353°T. Lay off 3.0 nm from the mark on the reciprocal 173°T."
+    "Merrow Head Lt bears 017°. Draw a line from the mark on the opposite bearing, 197°.",
+    "Skerrow Beacon bears 087°. Draw a line from the mark on the opposite bearing, 267°.",
+    "The lines meet near 47°33.7'N 014°12.2'W. The ship was 0.18 nm from there."
   ]
 }

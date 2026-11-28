@@ -1,84 +1,84 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 13,
   "date": "2026-12-10",
   "engine": "0.1.0",
-  "template": "distance-off",
+  "template": "simple-dr",
   "seed": 3034265746,
   "difficulty": 2,
   "disciplines": [
-    "distance-off"
+    "dr"
   ],
-  "title": "Four-point bearing",
+  "title": "3 legs from a known start",
   "regionId": "merrow-sound",
-  "briefing": "You are running along the coast on a steady course and want to know how far off Gull Haven Water Tower you pass. You note when the mark is 45° and then 90° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
-  "knownPositions": [],
-  "log": [
+  "briefing": "At 07:50 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
+  "knownPositions": [
     {
-      "time": "17:00",
-      "compassCourse": 103,
-      "logNm": 9.5,
-      "remark": "Gull Haven Water Tower 45° on the port bow."
-    },
-    {
-      "time": "17:31",
-      "compassCourse": 103,
-      "logNm": 12.6,
-      "remark": "Gull Haven Water Tower 90° on the port bow."
+      "label": "Start 07:50",
+      "pos": {
+        "lat": 47.51445533179212,
+        "lon": -14.142595161753707
+      },
+      "kind": "fix"
     }
   ],
-  "observations": [
+  "clues": [
     {
-      "time": "17:00",
-      "mark": "Gull Haven Water Tower",
-      "reading": "45° on the port bow",
-      "kind": "bow-angle",
-      "value": 45,
-      "side": "port"
+      "kind": "leg",
+      "time": "07:50",
+      "course": 315,
+      "distanceNm": 3,
+      "text": "07:50 Sailed 315° for 3.0 nm.",
+      "line": {
+        "a": {
+          "lat": 47.51445533179212,
+          "lon": -14.142595161753707
+        },
+        "b": {
+          "lat": 47.54981067085145,
+          "lon": -14.194959743242833
+        }
+      }
     },
     {
-      "time": "17:31",
-      "mark": "Gull Haven Water Tower",
-      "reading": "90° on the port bow",
-      "kind": "bow-angle",
-      "value": 90,
-      "side": "port"
+      "kind": "leg",
+      "time": "08:20",
+      "course": 270,
+      "distanceNm": 2.5,
+      "text": "08:20 Sailed 270° for 2.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.54981067085145,
+          "lon": -14.194959743242833
+        },
+        "b": {
+          "lat": 47.54981067085145,
+          "lon": -14.256692803237257
+        }
+      }
+    },
+    {
+      "kind": "leg",
+      "time": "08:45",
+      "course": 40,
+      "distanceNm": 3.5,
+      "text": "08:45 Sailed 040° for 3.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.54981067085145,
+          "lon": -14.256692803237257
+        },
+        "b": {
+          "lat": 47.59449659670006,
+          "lon": -14.20111535660837
+        }
+      }
     }
   ],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": -0.5
-    },
-    {
-      "heading": 45,
-      "deviation": -1.8
-    },
-    {
-      "heading": 90,
-      "deviation": -2
-    },
-    {
-      "heading": 135,
-      "deviation": -1.1
-    },
-    {
-      "heading": 180,
-      "deviation": 0.5
-    },
-    {
-      "heading": 225,
-      "deviation": 1.8
-    },
-    {
-      "heading": 270,
-      "deviation": 2
-    },
-    {
-      "heading": 315,
-      "deviation": 1.1
-    }
-  ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
+  "deviationCard": [],
   "kit": [
     "plotter",
     "protractor",
@@ -89,39 +89,22 @@
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "You were steering 103°C. What true course is that?",
-      "truth": 97.16373539760146,
-      "tolerance": 1,
-      "explanation": "103°C with deviation from the card and 4°W variation gives 097°T."
-    },
-    {
-      "id": "distance",
-      "type": "distance",
-      "prompt": "How far off Gull Haven Water Tower were you at 17:31?",
-      "truth": 3.0999999999999925,
-      "tolerance": 0.15,
-      "explanation": "The bow angle doubled from 45° to 90°, so the distance off equals the distance run: 12.6 − 9.5 = 3.1 nm."
-    },
-    {
       "id": "position",
       "type": "position",
-      "prompt": "Plot your position at 17:31.",
+      "prompt": "Where is the ship at 09:20?",
       "truth": {
-        "lat": 47.59873665208622,
-        "lon": -13.939559670977303
+        "lat": 47.59449659670006,
+        "lon": -14.20111535660837
       },
-      "truthLabel": "Position 17:31",
-      "tolerance": 0.25,
-      "explanation": "Gull Haven Water Tower bore 007°T at 3.1 nm: 47°35.9'N 013°56.4'W."
+      "truthLabel": "Ship 09:20",
+      "tolerance": 0.3,
+      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
     }
   ],
   "solution": [
-    "True course: 103°C → 097°T.",
-    "Distance run between the bearings: 12.6 − 9.5 = 3.1 nm.",
-    "The angle on the bow doubled (45° → 90°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 3.1 nm.",
-    "At 17:31 the mark bore 007°T. Lay off 3.1 nm from the mark on the reciprocal 187°T."
+    "Leg 1: Sailed 315° for 3.0 nm.",
+    "Leg 2: Sailed 270° for 2.5 nm.",
+    "Leg 3: Sailed 040° for 3.5 nm.",
+    "The ship is at 47°35.7'N 014°12.1'W."
   ]
 }

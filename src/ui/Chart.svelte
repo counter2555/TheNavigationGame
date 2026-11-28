@@ -21,6 +21,8 @@
     chartMarks: ChartMark[];
     pins: Pin[];
     reveal: Reveal | null;
+    /** Show the magnetic arrow and variation on the compass rose. */
+    magnetic?: boolean;
     onaddline: (a: LatLon, b: LatLon) => void;
     onaddmark: (pos: LatLon) => void;
     onpoint: (pos: LatLon) => void;
@@ -36,6 +38,7 @@
     chartMarks,
     pins,
     reveal,
+    magnetic = true,
     onaddline,
     onaddmark,
     onpoint,
@@ -303,13 +306,17 @@
           <text x={lp.x} y={lp.y} class="rose-label" font-size="11">{t}</text>
         {/if}
       {/each}
-      {#each [region.variationDeg] as v (v)}
+      {#each magnetic ? [region.variationDeg] : [] as v (v)}
         {@const tip = polar(rose.c, rose.r * 0.7, v)}
         {@const tail = polar(rose.c, rose.r * 0.7, v + 180)}
         <line class="mag" x1={tail.x} y1={tail.y} x2={tip.x} y2={tip.y} />
         <circle class="mag-tip" cx={tip.x} cy={tip.y} r="3" />
       {/each}
-      <text x={rose.c.x} y={rose.c.y + 36} class="rose-label" font-size="10">{variationLabel}</text>
+      {#if magnetic}
+        <text x={rose.c.x} y={rose.c.y + 36} class="rose-label" font-size="10">
+          {variationLabel}
+        </text>
+      {/if}
     </g>
 
     <!-- landmarks -->

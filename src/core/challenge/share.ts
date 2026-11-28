@@ -7,6 +7,7 @@ export const DISCIPLINE_LABEL: Record<Discipline, string> = {
   dr: '🧮 DR',
   bearings: '🔭 Bearings',
   'distance-off': '📐 Distance off',
+  range: '📡 Bearing & distance',
 };
 
 export interface ShareInput {
@@ -29,16 +30,19 @@ export function buildShareText({ challenge, results, streak, url }: ShareInput):
   const squares = results.map((r) => RATING_EMOJI[r.rating]).join('');
   const last = results.at(-1);
   const headline = last ? `  ${formatError(last)}` : '';
-  const kit =
-    challenge.missing.length === 0
-      ? '🧰 full kit'
-      : `🧰 no ${challenge.missing.map((k) => KIT_ITEMS[k].label.toLowerCase()).join(', no ')}`;
   const lines = [
     `🧭 Daily Fix #${String(challenge.id)} · ${weekday} ${anchors}`,
     challenge.disciplines.map((d) => DISCIPLINE_LABEL[d]).join(' · '),
     `${squares}${headline}`,
-    [kit, ...challenge.conditions].join(' · '),
   ];
+  // Kit restrictions and conditions only appear when there are any.
+  const extras = [
+    ...(challenge.missing.length > 0
+      ? [`🧰 no ${challenge.missing.map((k) => KIT_ITEMS[k].label.toLowerCase()).join(', no ')}`]
+      : []),
+    ...challenge.conditions,
+  ];
+  if (extras.length > 0) lines.push(extras.join(' · '));
   if (streak > 1) lines.push(`🔥 ${String(streak)}`);
   lines.push(url);
   return lines.join('\n');

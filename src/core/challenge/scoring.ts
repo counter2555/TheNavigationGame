@@ -25,10 +25,10 @@ export const RATING_EMOJI: Record<Rating, string> = {
 };
 
 export const RATING_LABEL: Record<Rating, string> = {
-  green: 'Expert',
-  yellow: 'Good seamanship',
-  orange: "You'd find the harbour",
-  red: 'Check your working',
+  green: 'Spot on',
+  yellow: 'Close',
+  orange: 'Roughly',
+  red: 'Far off',
 };
 
 export function ratingFor(ratio: number): Rating {

@@ -1,128 +1,110 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 55,
   "date": "2027-01-21",
   "engine": "0.1.0",
-  "template": "distance-off",
+  "template": "simple-dr",
   "seed": 1053918324,
   "difficulty": 2,
   "disciplines": [
-    "distance-off"
+    "dr"
   ],
-  "title": "Four-point bearing",
+  "title": "3 legs from a known start",
   "regionId": "merrow-sound",
-  "briefing": "You are running along the coast on a steady course and want to know how far off St Brannoc Spire you pass. You note when the mark is 45° and then 90° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
-  "knownPositions": [],
-  "log": [
+  "briefing": "At 09:40 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
+  "knownPositions": [
     {
-      "time": "09:20",
-      "compassCourse": 278,
-      "logNm": 13.5,
-      "remark": "St Brannoc Spire 45° on the starboard bow."
-    },
-    {
-      "time": "09:52",
-      "compassCourse": 278,
-      "logNm": 16.2,
-      "remark": "St Brannoc Spire 90° on the starboard bow."
+      "label": "Start 09:40",
+      "pos": {
+        "lat": 47.45777312056161,
+        "lon": -13.921681434800849
+      },
+      "kind": "fix"
     }
   ],
-  "observations": [
+  "clues": [
     {
-      "time": "09:20",
-      "mark": "St Brannoc Spire",
-      "reading": "45° on the starboard bow",
-      "kind": "bow-angle",
-      "value": 45,
-      "side": "starboard"
+      "kind": "leg",
+      "time": "09:40",
+      "course": 195,
+      "distanceNm": 2.5,
+      "text": "09:40 Sailed 195° for 2.5 nm.",
+      "line": {
+        "a": {
+          "lat": 47.45777312056161,
+          "lon": -13.921681434800849
+        },
+        "b": {
+          "lat": 47.4175262111329,
+          "lon": -13.937625037936527
+        }
+      }
     },
     {
-      "time": "09:52",
-      "mark": "St Brannoc Spire",
-      "reading": "90° on the starboard bow",
-      "kind": "bow-angle",
-      "value": 90,
-      "side": "starboard"
+      "kind": "leg",
+      "time": "10:05",
+      "course": 90,
+      "distanceNm": 3,
+      "text": "10:05 Sailed 090° for 3.0 nm.",
+      "line": {
+        "a": {
+          "lat": 47.4175262111329,
+          "lon": -13.937625037936527
+        },
+        "b": {
+          "lat": 47.4175262111329,
+          "lon": -13.863731676723859
+        }
+      }
+    },
+    {
+      "kind": "leg",
+      "time": "10:35",
+      "course": 105,
+      "distanceNm": 2,
+      "text": "10:35 Sailed 105° for 2.0 nm.",
+      "line": {
+        "a": {
+          "lat": 47.4175262111329,
+          "lon": -13.863731676723859
+        },
+        "b": {
+          "lat": 47.408898909629485,
+          "lon": -13.816151903739666
+        }
+      }
     }
   ],
-  "deviationCard": [
-    {
-      "heading": 0,
-      "deviation": 2
-    },
-    {
-      "heading": 45,
-      "deviation": 0.6
-    },
-    {
-      "heading": 90,
-      "deviation": -0.5
-    },
-    {
-      "heading": 135,
-      "deviation": -0.8
-    },
-    {
-      "heading": 180,
-      "deviation": 0
-    },
-    {
-      "heading": 225,
-      "deviation": 1.4
-    },
-    {
-      "heading": 270,
-      "deviation": 2.5
-    },
-    {
-      "heading": 315,
-      "deviation": 2.8
-    }
-  ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
+  "deviationCard": [],
   "kit": [
+    "plotter",
     "protractor",
+    "scale-rule",
     "dividers"
   ],
-  "missing": [
-    "plotter",
-    "scale-rule"
-  ],
+  "missing": [],
   "conditions": [],
   "tasks": [
     {
-      "id": "true-course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "You were steering 278°C. What true course is that?",
-      "truth": 276.6245752040724,
-      "tolerance": 1,
-      "explanation": "278°C with deviation from the card and 4°W variation gives 277°T."
-    },
-    {
-      "id": "distance",
-      "type": "distance",
-      "prompt": "How far off St Brannoc Spire were you at 09:52?",
-      "truth": 2.699999999999888,
-      "tolerance": 0.15,
-      "explanation": "The bow angle doubled from 45° to 90°, so the distance off equals the distance run: 16.2 − 13.5 = 2.7 nm."
-    },
-    {
       "id": "position",
       "type": "position",
-      "prompt": "Plot your position at 09:52.",
+      "prompt": "Where is the ship at 10:55?",
       "truth": {
-        "lat": 47.64530044809857,
-        "lon": -14.067708811722156
+        "lat": 47.408898909629485,
+        "lon": -13.816151903739666
       },
-      "truthLabel": "Position 09:52",
-      "tolerance": 0.25,
-      "explanation": "St Brannoc Spire bore 007°T at 2.7 nm: 47°38.7'N 014°04.1'W."
+      "truthLabel": "Ship 10:55",
+      "tolerance": 0.3,
+      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
     }
   ],
   "solution": [
-    "True course: 278°C → 277°T.",
-    "Distance run between the bearings: 16.2 − 13.5 = 2.7 nm.",
-    "The angle on the bow doubled (45° → 90°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 2.7 nm.",
-    "At 09:52 the mark bore 007°T. Lay off 2.7 nm from the mark on the reciprocal 187°T."
+    "Leg 1: Sailed 195° for 2.5 nm.",
+    "Leg 2: Sailed 090° for 3.0 nm.",
+    "Leg 3: Sailed 105° for 2.0 nm.",
+    "The ship is at 47°24.5'N 013°49.0'W."
   ]
 }

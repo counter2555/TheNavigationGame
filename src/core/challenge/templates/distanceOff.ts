@@ -111,6 +111,8 @@ export const distanceOff: ChallengeTemplate = {
         `${mark.name} you pass. You note when the mark is ${String(alpha)}° and then ` +
         `${String(beta)}° on the bow, and read the log each time. No current, no leeway. ` +
         `Variation ${fmtVar(region.variationDeg)}.`,
+      clues: [],
+      maxTries: 1,
       knownPositions: [],
       log: [
         {

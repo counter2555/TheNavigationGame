@@ -1,98 +1,101 @@
 {
-  "format": 1,
+  "format": 2,
   "id": 21,
   "date": "2026-12-18",
   "engine": "0.1.0",
-  "template": "bearing-fix",
+  "template": "simple-bearings",
   "seed": 1121175895,
   "difficulty": 2,
   "disciplines": [
     "bearings"
   ],
-  "title": "Three-bearing fix",
+  "title": "Three bearings",
   "regionId": "merrow-sound",
-  "briefing": "At 16:40 you take bearings of charted marks with the hand-bearing compass. Variation is 4°W. Your DR is marked on the chart, but the tide has been stronger than expected, so trust the bearings, not the DR.",
-  "knownPositions": [
+  "briefing": "At 11:10 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
+  "knownPositions": [],
+  "clues": [
     {
-      "label": "DR 16:40",
-      "pos": {
-        "lat": 47.58848353684414,
-        "lon": -14.113088435994399
-      },
-      "kind": "dr"
-    }
-  ],
-  "log": [],
-  "observations": [
-    {
-      "time": "16:40",
+      "kind": "bearing",
+      "time": "11:10",
       "mark": "Merrow Head Lt",
-      "reading": "340°M",
-      "kind": "magnetic-bearing",
-      "value": 340
+      "bearing": 302,
+      "text": "Merrow Head Lt bears 302°.",
+      "line": {
+        "a": {
+          "lat": 47.678,
+          "lon": -14.15
+        },
+        "b": {
+          "lat": 47.559834474367385,
+          "lon": -13.86945391298542
+        }
+      }
     },
     {
-      "time": "16:40",
-      "mark": "St Brannoc Spire",
-      "reading": "024°M",
-      "kind": "magnetic-bearing",
-      "value": 24
+      "kind": "bearing",
+      "time": "11:10",
+      "mark": "Skerrow Beacon",
+      "bearing": 270,
+      "text": "Skerrow Beacon bears 270°.",
+      "line": {
+        "a": {
+          "lat": 47.566,
+          "lon": -14.097
+        },
+        "b": {
+          "lat": 47.565999999999995,
+          "lon": -13.86967277519554
+        }
+      }
     },
     {
-      "time": "16:40",
+      "kind": "bearing",
+      "time": "11:10",
       "mark": "Gull Haven Water Tower",
-      "reading": "073°M",
-      "kind": "magnetic-bearing",
-      "value": 73
+      "bearing": 350,
+      "text": "Gull Haven Water Tower bears 350°.",
+      "line": {
+        "a": {
+          "lat": 47.65,
+          "lon": -13.93
+        },
+        "b": {
+          "lat": 47.54222514600351,
+          "lon": -13.901819449871908
+        }
+      }
     }
   ],
+  "maxTries": 3,
+  "log": [],
+  "observations": [],
   "deviationCard": [],
   "kit": [
     "plotter",
     "protractor",
+    "scale-rule",
     "dividers"
   ],
-  "missing": [
-    "scale-rule"
-  ],
+  "missing": [],
   "conditions": [],
   "tasks": [
     {
-      "id": "convert",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "Merrow Head Lt bore 340°M. What is that in degrees true?",
-      "truth": 336,
-      "tolerance": 0.5,
-      "explanation": "340°M − 4°W variation = 336°T. The hand-bearing compass has no deviation."
-    },
-    {
-      "id": "fix",
+      "id": "position",
       "type": "position",
-      "prompt": "Plot the bearings and mark your fix at 16:40.",
+      "prompt": "Where is the ship at 11:10?",
       "truth": {
-        "lat": 47.60200191743206,
-        "lon": -14.104308743798175
+        "lat": 47.56703301271191,
+        "lon": -13.906728340731934
       },
-      "truthLabel": "True position 16:40",
-      "tolerance": 0.4,
-      "explanation": "The lines cross at about 47°36.4'N 014°06.2'W. The true position was 0.24 nm away: hand-bearing compass readings are only good to about ±1°."
-    },
-    {
-      "id": "course",
-      "type": "direction",
-      "reference": "T",
-      "prompt": "From your fix, what is the true bearing of Gull Haven fairway?",
-      "truth": 78.60759117931619,
-      "tolerance": 2,
-      "explanation": "From the true position, Gull Haven fairway bears 079°T."
+      "truthLabel": "Ship 11:10",
+      "tolerance": 0.25,
+      "explanation": "Three lines never meet exactly: compass bearings are only good to about a degree. The ship is inside or close to the small triangle."
     }
   ],
   "solution": [
-    "Merrow Head Lt: 340°M → 336°T. Draw the line from the mark on the reciprocal, 156°T.",
-    "St Brannoc Spire: 024°M → 020°T. Draw the line from the mark on the reciprocal, 200°T.",
-    "Gull Haven Water Tower: 073°M → 069°T. Draw the line from the mark on the reciprocal, 249°T.",
-    "The three lines form a small triangle (cocked hat). Put the fix in its middle.",
-    "Expert fix: 47°36.4'N 014°06.2'W."
+    "Merrow Head Lt bears 302°. Draw a line from the mark on the opposite bearing, 122°.",
+    "Skerrow Beacon bears 270°. Draw a line from the mark on the opposite bearing, 090°.",
+    "Gull Haven Water Tower bears 350°. Draw a line from the mark on the opposite bearing, 170°.",
+    "The lines meet near 47°34.2'N 013°54.3'W. The ship was 0.16 nm from there."
   ]
 }

@@ -1,7 +1,7 @@
 import type { LatLon } from '../geo';
 
 /** Version of the puzzle file format. Bump when the shape changes. */
-export const CHALLENGE_FORMAT = 1;
+export const CHALLENGE_FORMAT = 2;
 
 /** Plotting tools that can be in or out of today's kit. */
 export type KitItem = 'plotter' | 'protractor' | 'scale-rule' | 'dividers';
@@ -9,7 +9,7 @@ export type KitItem = 'plotter' | 'protractor' | 'scale-rule' | 'dividers';
 /** What a challenge needs the player to be able to do. */
 export type Capability = 'draw-bearing' | 'measure-distance';
 
-export type Discipline = 'dr' | 'bearings' | 'distance-off';
+export type Discipline = 'dr' | 'bearings' | 'distance-off' | 'range';
 
 export type Difficulty = 1 | 2 | 3 | 4;
 
@@ -71,6 +71,36 @@ export interface ObservationRow {
   side?: 'port' | 'starboard';
 }
 
+/** A straight pencil line the "Draw" button puts on the chart for the player. */
+export interface HelperLine {
+  a: LatLon;
+  b: LatLon;
+}
+
+/**
+ * One piece of information in a simple daily, always in degrees true. The structured values
+ * let the reference solver use exactly what the player sees.
+ */
+export type Clue =
+  | {
+      kind: 'leg';
+      time: string;
+      course: number;
+      distanceNm: number;
+      text: string;
+      line: HelperLine;
+    }
+  | { kind: 'bearing'; time: string; mark: string; bearing: number; text: string; line: HelperLine }
+  | {
+      kind: 'range';
+      time: string;
+      mark: string;
+      bearing: number;
+      distanceNm: number;
+      text: string;
+      line: HelperLine;
+    };
+
 export interface KnownPosition {
   label: string;
   pos: LatLon;
@@ -93,6 +123,10 @@ export interface Challenge {
   regionId: string;
   briefing: string;
   knownPositions: KnownPosition[];
+  /** Plain-language clues (simple dailies). Empty for classic puzzles. */
+  clues: Clue[];
+  /** Tries for the (single) position task. Classic multi-task puzzles use 1. */
+  maxTries: number;
   log: LogRow[];
   observations: ObservationRow[];
   /** Deviation card rows (ship's head by steering compass → deviation, east positive). */
