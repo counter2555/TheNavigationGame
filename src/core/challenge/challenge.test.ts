@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { dateForPuzzle, isoDate, puzzleNumberFor, weekdayOf } from '../daily';
+import { merrowSoundRegion } from '../scenarios/merrowSound';
+import { generateDaily, validateChallenge } from './generate';
+import { drawKit, kitCovers } from './kit';
+import { overallScore, ratingFor, scoreFor, scoreTask } from './scoring';
+import { buildShareText } from './share';
+import { isOpenWater } from './templates/common';
+
+describe('daily numbering', () => {
+  it('starts at #1 on the epoch and counts calendar days', () => {
+    expect(puzzleNumberFor({ y: 2026, m: 11, d: 28 })).toBe(1);
+    expect(puzzleNumberFor({ y: 2026, m: 12, d: 1 })).toBe(4);
+    expect(puzzleNumberFor({ y: 2027, m: 3, d: 1 })).toBe(94);
+  });
+
+  it('round-trips puzzle numbers and dates, across DST and leap days', () => {
+    for (const n of [1, 30, 94, 120, 365, 459, 1000]) {
+      expect(puzzleNumberFor(dateForPuzzle(n))).toBe(n);
+    }
+    expect(isoDate(dateForPuzzle(459))).toBe('2028-02-29');
+  });
+
+  it('knows the weekday', () => {
+    expect(weekdayOf({ y: 2026, m: 11, d: 28 })).toBe('Sat');
+  });
+});
+
+describe('scoring', () => {
+  it('rates by error relative to tolerance', () => {
+    expect(ratingFor(0.9)).toBe('green');
+    expect(ratingFor(1.5)).toBe('yellow');
+    expect(ratingFor(3)).toBe('orange');
+    expect(ratingFor(5)).toBe('red');
+  });
+
+  it('scores smoothly', () => {
+    expect(scoreFor(0.2)).toBe(100);
+    expect(scoreFor(1)).toBe(75);
+    expect(scoreFor(2)).toBe(50);
+    expect(scoreFor(8)).toBe(0);
+  });
+
+  it('handles bearings across north', () => {
+    const task = {
+      id: 'x',
+      type: 'direction' as const,
+      reference: 'T' as const,
+      prompt: '',
+      truth: 359,
+      tolerance: 1,
+      explanation: '',
+    };
+    expect(scoreTask(task, { type: 'direction', deg: 1 }).error).toBe(2);
+  });
+
+  it('rejects mismatched answer types', () => {
+    const task = {
+      id: 'x',
+      type: 'distance' as const,
+      prompt: '',
+      truth: 2,
+      tolerance: 0.1,
+      explanation: '',
+    };
+    expect(() => scoreTask(task, { type: 'direction', deg: 2 })).toThrow();
+  });
+});
+
+describe('kit', () => {
+  it('always covers what the template needs', () => {
+    for (let seed = 0; seed < 300; seed++) {
+      const { kit, missing } = drawKit(seed, ['draw-bearing', 'measure-distance'], 0.9);
+      expect(kitCovers(kit, ['draw-bearing', 'measure-distance'])).toBe(true);
+      expect(kit.length + missing.length).toBe(4);
+    }
+  });
+
+  it('can remove items that are not needed', () => {
+    const removed = new Set<string>();
+    for (let seed = 0; seed < 100; seed++)
+      drawKit(seed, ['draw-bearing'], 0.9).missing.forEach((m) => removed.add(m));
+    expect(removed.has('dividers')).toBe(true);
+    expect(removed.has('scale-rule')).toBe(true);
+  });
+});
+
+describe('daily generation', () => {
+  const puzzles = Array.from({ length: 70 }, (_, i) => generateDaily(i + 1));
+
+  it('is deterministic', () => {
+    expect(generateDaily(5)).toEqual(puzzles[4]);
+  });
+
+  it('produces valid, solvable puzzles every day', () => {
+    for (const p of puzzles) expect(validateChallenge(p), `#${String(p.id)}`).toEqual([]);
+  });
+
+  it('follows the weekly rhythm', () => {
+    for (const p of puzzles) {
+      const weekday = weekdayOf(dateForPuzzle(p.id));
+      if (weekday === 'Mon') expect(p.template).toBe('dr-log');
+      if (weekday === 'Sat') expect(p.template).toBe('distance-off');
+    }
+  });
+
+  it('keeps known positions in open water', () => {
+    for (const p of puzzles) {
+      for (const k of p.knownPositions) expect(isOpenWater(merrowSoundRegion, k.pos, 0)).toBe(true);
+    }
+  });
+
+  it('varies the kit across days', () => {
+    expect(new Set(puzzles.map((p) => p.missing.join(','))).size).toBeGreaterThan(3);
+  });
+
+  it('builds a spoiler-free share text', () => {
+    const p = puzzles[0];
+    if (!p) throw new Error('no puzzle');
+    const results = p.tasks.map((t, i) =>
+      scoreTask(
+        t,
+        t.type === 'position'
+          ? { type: 'position', pos: t.truth }
+          : t.type === 'direction'
+            ? { type: 'direction', deg: t.truth + i * 2 }
+            : { type: 'distance', nm: t.truth },
+      ),
+    );
+    const text = buildShareText({ challenge: p, results, streak: 3, url: 'https://example.test/' });
+    expect(text).toContain(`Daily Fix #${String(p.id)}`);
+    expect(text).toContain('🔥 3');
+    expect(text).not.toMatch(/\d+°\d/); // no lat/lon
+    expect(overallScore(results)).toBeGreaterThan(0);
+  });
+});

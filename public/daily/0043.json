@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "id": 43,
+  "date": "2027-01-09",
+  "engine": "0.1.0",
+  "template": "distance-off",
+  "seed": 3033427103,
+  "difficulty": 3,
+  "disciplines": [
+    "distance-off"
+  ],
+  "title": "Doubling the angle on the bow",
+  "regionId": "merrow-sound",
+  "briefing": "You are running along the coast on a steady course and want to know how far off St Brannoc Spire you pass. You note when the mark is 30° and then 60° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
+  "knownPositions": [],
+  "log": [
+    {
+      "time": "15:30",
+      "compassCourse": 93,
+      "logNm": 6.1,
+      "remark": "St Brannoc Spire 30° on the port bow."
+    },
+    {
+      "time": "15:45",
+      "compassCourse": 93,
+      "logNm": 7.5,
+      "remark": "St Brannoc Spire 60° on the port bow."
+    }
+  ],
+  "observations": [
+    {
+      "time": "15:30",
+      "mark": "St Brannoc Spire",
+      "reading": "30° on the port bow",
+      "kind": "bow-angle",
+      "value": 30,
+      "side": "port"
+    },
+    {
+      "time": "15:45",
+      "mark": "St Brannoc Spire",
+      "reading": "60° on the port bow",
+      "kind": "bow-angle",
+      "value": 60,
+      "side": "port"
+    }
+  ],
+  "deviationCard": [
+    {
+      "heading": 0,
+      "deviation": 0.5
+    },
+    {
+      "heading": 45,
+      "deviation": -1.9
+    },
+    {
+      "heading": 90,
+      "deviation": -3.5
+    },
+    {
+      "heading": 135,
+      "deviation": -3.3
+    },
+    {
+      "heading": 180,
+      "deviation": -1.5
+    },
+    {
+      "heading": 225,
+      "deviation": 0.9
+    },
+    {
+      "heading": 270,
+      "deviation": 2.5
+    },
+    {
+      "heading": 315,
+      "deviation": 2.3
+    }
+  ],
+  "kit": [
+    "plotter",
+    "dividers"
+  ],
+  "missing": [
+    "protractor",
+    "scale-rule"
+  ],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "true-course",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "You were steering 093°C. What true course is that?",
+      "truth": 85.45177543949333,
+      "tolerance": 1,
+      "explanation": "093°C with deviation from the card and 4°W variation gives 085°T."
+    },
+    {
+      "id": "distance",
+      "type": "distance",
+      "prompt": "How far off St Brannoc Spire were you at 15:45?",
+      "truth": 1.400000000000199,
+      "tolerance": 0.15,
+      "explanation": "The bow angle doubled from 30° to 60°, so the distance off equals the distance run: 7.5 − 6.1 = 1.4 nm."
+    },
+    {
+      "id": "position",
+      "type": "position",
+      "prompt": "Plot your position at 15:45.",
+      "truth": {
+        "lat": 47.668931229292255,
+        "lon": -14.074893604555058
+      },
+      "truthLabel": "Position 15:45",
+      "tolerance": 0.25,
+      "explanation": "St Brannoc Spire bore 025°T at 1.4 nm: 47°40.1'N 014°04.5'W."
+    }
+  ],
+  "solution": [
+    "True course: 093°C → 085°T.",
+    "Distance run between the bearings: 7.5 − 6.1 = 1.4 nm.",
+    "The angle on the bow doubled (30° → 60°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 1.4 nm.",
+    "At 15:45 the mark bore 025°T. Lay off 1.4 nm from the mark on the reciprocal 205°T."
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "id": 53,
+  "date": "2027-01-19",
+  "engine": "0.1.0",
+  "template": "bearing-fix",
+  "seed": 1020363086,
+  "difficulty": 1,
+  "disciplines": [
+    "bearings"
+  ],
+  "title": "Three-bearing fix",
+  "regionId": "merrow-sound",
+  "briefing": "At 09:10 you take bearings of charted marks with the hand-bearing compass. Variation is 4°W. Your DR is marked on the chart, but the tide has been stronger than expected, so trust the bearings, not the DR.",
+  "knownPositions": [
+    {
+      "label": "DR 09:10",
+      "pos": {
+        "lat": 47.527376380830646,
+        "lon": -13.940908687266756
+      },
+      "kind": "dr"
+    }
+  ],
+  "log": [],
+  "observations": [
+    {
+      "time": "09:10",
+      "mark": "Skerrow Beacon",
+      "reading": "278°M",
+      "kind": "magnetic-bearing",
+      "value": 278
+    },
+    {
+      "time": "09:10",
+      "mark": "St Brannoc Spire",
+      "reading": "337°M",
+      "kind": "magnetic-bearing",
+      "value": 337
+    },
+    {
+      "time": "09:10",
+      "mark": "Gull Haven Water Tower",
+      "reading": "017°M",
+      "kind": "magnetic-bearing",
+      "value": 17
+    }
+  ],
+  "deviationCard": [],
+  "kit": [
+    "plotter",
+    "scale-rule",
+    "dividers"
+  ],
+  "missing": [
+    "protractor"
+  ],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "convert",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "Skerrow Beacon bore 278°M. What is that in degrees true?",
+      "truth": 274,
+      "tolerance": 0.5,
+      "explanation": "278°M − 4°W variation = 274°T. The hand-bearing compass has no deviation."
+    },
+    {
+      "id": "fix",
+      "type": "position",
+      "prompt": "Plot the bearings and mark your fix at 09:10.",
+      "truth": {
+        "lat": 47.56134391007945,
+        "lon": -13.959598551224918
+      },
+      "truthLabel": "True position 09:10",
+      "tolerance": 0.2,
+      "explanation": "The lines cross at about 47°33.6'N 013°57.7'W. The true position was 0.13 nm away: hand-bearing compass readings are only good to about ±1°."
+    }
+  ],
+  "solution": [
+    "Skerrow Beacon: 278°M → 274°T. Draw the line from the mark on the reciprocal, 094°T.",
+    "St Brannoc Spire: 337°M → 333°T. Draw the line from the mark on the reciprocal, 153°T.",
+    "Gull Haven Water Tower: 017°M → 013°T. Draw the line from the mark on the reciprocal, 193°T.",
+    "The three lines form a small triangle (cocked hat). Put the fix in its middle.",
+    "Expert fix: 47°33.6'N 013°57.7'W."
+  ]
+}

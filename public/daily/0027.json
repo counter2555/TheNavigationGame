@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "id": 27,
+  "date": "2026-12-24",
+  "engine": "0.1.0",
+  "template": "distance-off",
+  "seed": 1087620657,
+  "difficulty": 2,
+  "disciplines": [
+    "distance-off"
+  ],
+  "title": "Four-point bearing",
+  "regionId": "merrow-sound",
+  "briefing": "You are running along the coast on a steady course and want to know how far off Merrow Head Lt you pass. You note when the mark is 45° and then 90° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
+  "knownPositions": [],
+  "log": [
+    {
+      "time": "13:30",
+      "compassCourse": 280,
+      "logNm": 8.9,
+      "remark": "Merrow Head Lt 45° on the starboard bow."
+    },
+    {
+      "time": "13:49",
+      "compassCourse": 280,
+      "logNm": 11.1,
+      "remark": "Merrow Head Lt 90° on the starboard bow."
+    }
+  ],
+  "observations": [
+    {
+      "time": "13:30",
+      "mark": "Merrow Head Lt",
+      "reading": "45° on the starboard bow",
+      "kind": "bow-angle",
+      "value": 45,
+      "side": "starboard"
+    },
+    {
+      "time": "13:49",
+      "mark": "Merrow Head Lt",
+      "reading": "90° on the starboard bow",
+      "kind": "bow-angle",
+      "value": 90,
+      "side": "starboard"
+    }
+  ],
+  "deviationCard": [
+    {
+      "heading": 0,
+      "deviation": 0.5
+    },
+    {
+      "heading": 45,
+      "deviation": 1.9
+    },
+    {
+      "heading": 90,
+      "deviation": 2.5
+    },
+    {
+      "heading": 135,
+      "deviation": 1.9
+    },
+    {
+      "heading": 180,
+      "deviation": 0.5
+    },
+    {
+      "heading": 225,
+      "deviation": -0.9
+    },
+    {
+      "heading": 270,
+      "deviation": -1.5
+    },
+    {
+      "heading": 315,
+      "deviation": -0.9
+    }
+  ],
+  "kit": [
+    "protractor",
+    "dividers"
+  ],
+  "missing": [
+    "plotter",
+    "scale-rule"
+  ],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "true-course",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "You were steering 280°C. What true course is that?",
+      "truth": 274.5303844939756,
+      "tolerance": 1,
+      "explanation": "280°C with deviation from the card and 4°W variation gives 275°T."
+    },
+    {
+      "id": "distance",
+      "type": "distance",
+      "prompt": "How far off Merrow Head Lt were you at 13:49?",
+      "truth": 2.1999999999997875,
+      "tolerance": 0.15,
+      "explanation": "The bow angle doubled from 45° to 90°, so the distance off equals the distance run: 11.1 − 8.9 = 2.2 nm."
+    },
+    {
+      "id": "position",
+      "type": "position",
+      "prompt": "Plot your position at 13:49.",
+      "truth": {
+        "lat": 47.641447895181706,
+        "lon": -14.154300043423234
+      },
+      "truthLabel": "Position 13:49",
+      "tolerance": 0.25,
+      "explanation": "Merrow Head Lt bore 005°T at 2.2 nm: 47°38.5'N 014°09.3'W."
+    }
+  ],
+  "solution": [
+    "True course: 280°C → 275°T.",
+    "Distance run between the bearings: 11.1 − 8.9 = 2.2 nm.",
+    "The angle on the bow doubled (45° → 90°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 2.2 nm.",
+    "At 13:49 the mark bore 005°T. Lay off 2.2 nm from the mark on the reciprocal 185°T."
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "id": 50,
+  "date": "2027-01-16",
+  "engine": "0.1.0",
+  "template": "distance-off",
+  "seed": 1003585467,
+  "difficulty": 3,
+  "disciplines": [
+    "distance-off"
+  ],
+  "title": "Doubling the angle on the bow",
+  "regionId": "merrow-sound",
+  "briefing": "You are running along the coast on a steady course and want to know how far off Gull Haven Water Tower you pass. You note when the mark is 30° and then 60° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
+  "knownPositions": [],
+  "log": [
+    {
+      "time": "13:00",
+      "compassCourse": 111,
+      "logNm": 2.7,
+      "remark": "Gull Haven Water Tower 30° on the port bow."
+    },
+    {
+      "time": "13:34",
+      "compassCourse": 111,
+      "logNm": 6.1,
+      "remark": "Gull Haven Water Tower 60° on the port bow."
+    }
+  ],
+  "observations": [
+    {
+      "time": "13:00",
+      "mark": "Gull Haven Water Tower",
+      "reading": "30° on the port bow",
+      "kind": "bow-angle",
+      "value": 30,
+      "side": "port"
+    },
+    {
+      "time": "13:34",
+      "mark": "Gull Haven Water Tower",
+      "reading": "60° on the port bow",
+      "kind": "bow-angle",
+      "value": 60,
+      "side": "port"
+    }
+  ],
+  "deviationCard": [
+    {
+      "heading": 0,
+      "deviation": -2.5
+    },
+    {
+      "heading": 45,
+      "deviation": 0.6
+    },
+    {
+      "heading": 90,
+      "deviation": 3
+    },
+    {
+      "heading": 135,
+      "deviation": 3.4
+    },
+    {
+      "heading": 180,
+      "deviation": 1.5
+    },
+    {
+      "heading": 225,
+      "deviation": -1.6
+    },
+    {
+      "heading": 270,
+      "deviation": -4
+    },
+    {
+      "heading": 315,
+      "deviation": -4.4
+    }
+  ],
+  "kit": [
+    "protractor",
+    "scale-rule",
+    "dividers"
+  ],
+  "missing": [
+    "plotter"
+  ],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "true-course",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "You were steering 111°C. What true course is that?",
+      "truth": 110.48426739183081,
+      "tolerance": 1,
+      "explanation": "111°C with deviation from the card and 4°W variation gives 110°T."
+    },
+    {
+      "id": "distance",
+      "type": "distance",
+      "prompt": "How far off Gull Haven Water Tower were you at 13:34?",
+      "truth": 3.400000000000302,
+      "tolerance": 0.15,
+      "explanation": "The bow angle doubled from 30° to 60°, so the distance off equals the distance run: 6.1 − 2.7 = 3.4 nm."
+    },
+    {
+      "id": "position",
+      "type": "position",
+      "prompt": "Plot your position at 13:34.",
+      "truth": {
+        "lat": 47.613943562503984,
+        "lon": -13.994870353656353
+      },
+      "truthLabel": "Position 13:34",
+      "tolerance": 0.25,
+      "explanation": "Gull Haven Water Tower bore 050°T at 3.4 nm: 47°36.8'N 013°59.7'W."
+    }
+  ],
+  "solution": [
+    "True course: 111°C → 110°T.",
+    "Distance run between the bearings: 6.1 − 2.7 = 3.4 nm.",
+    "The angle on the bow doubled (30° → 60°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 3.4 nm.",
+    "At 13:34 the mark bore 050°T. Lay off 3.4 nm from the mark on the reciprocal 230°T."
+  ]
+}

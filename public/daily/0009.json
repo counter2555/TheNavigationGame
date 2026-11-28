@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": 9,
+  "date": "2026-12-06",
+  "engine": "0.1.0",
+  "template": "bearing-fix",
+  "seed": 1991906541,
+  "difficulty": 3,
+  "disciplines": [
+    "bearings"
+  ],
+  "title": "Two-bearing fix in haze",
+  "regionId": "merrow-sound",
+  "briefing": "At 14:10 you take bearings of charted marks with the hand-bearing compass. Variation is 4°W. Your DR is marked on the chart, but the tide has been stronger than expected, so trust the bearings, not the DR.",
+  "knownPositions": [
+    {
+      "label": "DR 14:10",
+      "pos": {
+        "lat": 47.563065532854985,
+        "lon": -14.149405950922187
+      },
+      "kind": "dr"
+    }
+  ],
+  "log": [],
+  "observations": [
+    {
+      "time": "14:10",
+      "mark": "Merrow Head Lt",
+      "reading": "015°M",
+      "kind": "magnetic-bearing",
+      "value": 15
+    },
+    {
+      "time": "14:10",
+      "mark": "Skerrow Beacon",
+      "reading": "082°M",
+      "kind": "magnetic-bearing",
+      "value": 82
+    }
+  ],
+  "deviationCard": [],
+  "kit": [
+    "plotter"
+  ],
+  "missing": [
+    "protractor",
+    "scale-rule",
+    "dividers"
+  ],
+  "conditions": [
+    "🌫️ haze"
+  ],
+  "tasks": [
+    {
+      "id": "convert",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "Merrow Head Lt bore 015°M. What is that in degrees true?",
+      "truth": 11,
+      "tolerance": 0.5,
+      "explanation": "015°M − 4°W variation = 011°T. The hand-bearing compass has no deviation."
+    },
+    {
+      "id": "fix",
+      "type": "position",
+      "prompt": "Plot the bearings and mark your fix at 14:10.",
+      "truth": {
+        "lat": 47.55190560921328,
+        "lon": -14.183541926043109
+      },
+      "truthLabel": "True position 14:10",
+      "tolerance": 0.2,
+      "explanation": "The lines cross at about 47°33.2'N 014°11.2'W. The true position was 0.13 nm away: hand-bearing compass readings are only good to about ±2°."
+    },
+    {
+      "id": "course",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "From your fix, what is the true bearing of Gull Haven fairway?",
+      "truth": 66.44050383919725,
+      "tolerance": 2,
+      "explanation": "From the true position, Gull Haven fairway bears 066°T."
+    }
+  ],
+  "solution": [
+    "Merrow Head Lt: 015°M → 011°T. Draw the line from the mark on the reciprocal, 191°T.",
+    "Skerrow Beacon: 082°M → 078°T. Draw the line from the mark on the reciprocal, 258°T.",
+    "Two lines give a fix where they cross. Without a third line there is no check on errors.",
+    "Expert fix: 47°33.2'N 014°11.2'W."
+  ]
+}

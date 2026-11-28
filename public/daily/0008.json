@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "id": 8,
+  "date": "2026-12-05",
+  "engine": "0.1.0",
+  "template": "distance-off",
+  "seed": 1975128922,
+  "difficulty": 3,
+  "disciplines": [
+    "distance-off"
+  ],
+  "title": "Doubling the angle on the bow",
+  "regionId": "merrow-sound",
+  "briefing": "You are running along the coast on a steady course and want to know how far off Skerrow Beacon you pass. You note when the mark is 30° and then 60° on the bow, and read the log each time. No current, no leeway. Variation 4°W.",
+  "knownPositions": [],
+  "log": [
+    {
+      "time": "16:20",
+      "compassCourse": 191,
+      "logNm": 2.9,
+      "remark": "Skerrow Beacon 30° on the starboard bow."
+    },
+    {
+      "time": "16:52",
+      "compassCourse": 191,
+      "logNm": 5.8,
+      "remark": "Skerrow Beacon 60° on the starboard bow."
+    }
+  ],
+  "observations": [
+    {
+      "time": "16:20",
+      "mark": "Skerrow Beacon",
+      "reading": "30° on the starboard bow",
+      "kind": "bow-angle",
+      "value": 30,
+      "side": "starboard"
+    },
+    {
+      "time": "16:52",
+      "mark": "Skerrow Beacon",
+      "reading": "60° on the starboard bow",
+      "kind": "bow-angle",
+      "value": 60,
+      "side": "starboard"
+    }
+  ],
+  "deviationCard": [
+    {
+      "heading": 0,
+      "deviation": -2.5
+    },
+    {
+      "heading": 45,
+      "deviation": -0.5
+    },
+    {
+      "heading": 90,
+      "deviation": 1.5
+    },
+    {
+      "heading": 135,
+      "deviation": 2.3
+    },
+    {
+      "heading": 180,
+      "deviation": 1.5
+    },
+    {
+      "heading": 225,
+      "deviation": -0.5
+    },
+    {
+      "heading": 270,
+      "deviation": -2.5
+    },
+    {
+      "heading": 315,
+      "deviation": -3.3
+    }
+  ],
+  "kit": [
+    "plotter",
+    "scale-rule",
+    "dividers"
+  ],
+  "missing": [
+    "protractor"
+  ],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "true-course",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "You were steering 191°C. What true course is that?",
+      "truth": 188.08163637614223,
+      "tolerance": 1,
+      "explanation": "191°C with deviation from the card and 4°W variation gives 188°T."
+    },
+    {
+      "id": "distance",
+      "type": "distance",
+      "prompt": "How far off Skerrow Beacon were you at 16:52?",
+      "truth": 2.9000000000026542,
+      "tolerance": 0.15,
+      "explanation": "The bow angle doubled from 30° to 60°, so the distance off equals the distance run: 5.8 − 2.9 = 2.9 nm."
+    },
+    {
+      "id": "position",
+      "type": "position",
+      "prompt": "Plot your position at 16:52.",
+      "truth": {
+        "lat": 47.58404211511065,
+        "lon": -14.030533906707461
+      },
+      "truthLabel": "Position 16:52",
+      "tolerance": 0.25,
+      "explanation": "Skerrow Beacon bore 248°T at 2.9 nm: 47°35.0'N 014°01.8'W."
+    }
+  ],
+  "solution": [
+    "True course: 191°C → 188°T.",
+    "Distance run between the bearings: 5.8 − 2.9 = 2.9 nm.",
+    "The angle on the bow doubled (30° → 60°), so the triangle ship–ship–mark is isosceles: distance off = distance run = 2.9 nm.",
+    "At 16:52 the mark bore 248°T. Lay off 2.9 nm from the mark on the reciprocal 068°T."
+  ]
+}

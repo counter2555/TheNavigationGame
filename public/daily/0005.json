@@ -1,0 +1,124 @@
+{
+  "format": 1,
+  "id": 5,
+  "date": "2026-12-02",
+  "engine": "0.1.0",
+  "template": "dr-log",
+  "seed": 1790575113,
+  "difficulty": 2,
+  "disciplines": [
+    "dr"
+  ],
+  "title": "Dead reckoning from the log",
+  "regionId": "merrow-sound",
+  "briefing": "You took a departure fix at 09:00 and have steered by the steering compass since. Work up your dead-reckoning position from the log extract. Variation is 4°W (see the compass rose); take deviation from the card. Assume no current and no leeway.",
+  "knownPositions": [
+    {
+      "label": "Departure fix 09:00",
+      "pos": {
+        "lat": 47.48059910086449,
+        "lon": -14.160133013105952
+      },
+      "kind": "fix"
+    }
+  ],
+  "log": [
+    {
+      "time": "09:00",
+      "compassCourse": 300,
+      "logNm": 0,
+      "remark": "Departure fix. Log set to 0.0."
+    },
+    {
+      "time": "09:30",
+      "compassCourse": 215,
+      "logNm": 2.5,
+      "remark": "Altered course."
+    },
+    {
+      "time": "10:10",
+      "compassCourse": 113,
+      "logNm": 6.5,
+      "remark": "Altered course."
+    },
+    {
+      "time": "10:50",
+      "compassCourse": null,
+      "logNm": 10.8,
+      "remark": "DR wanted."
+    }
+  ],
+  "observations": [],
+  "deviationCard": [
+    {
+      "heading": 0,
+      "deviation": 0.5
+    },
+    {
+      "heading": 45,
+      "deviation": 2.4
+    },
+    {
+      "heading": 90,
+      "deviation": 3.5
+    },
+    {
+      "heading": 135,
+      "deviation": 3.1
+    },
+    {
+      "heading": 180,
+      "deviation": 1.5
+    },
+    {
+      "heading": 225,
+      "deviation": -0.4
+    },
+    {
+      "heading": 270,
+      "deviation": -1.5
+    },
+    {
+      "heading": 315,
+      "deviation": -1.1
+    }
+  ],
+  "kit": [
+    "plotter",
+    "protractor",
+    "scale-rule",
+    "dividers"
+  ],
+  "missing": [],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "true-course",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "Your first leg was steered at 300°C. What true course (°T) is that?",
+      "truth": 294.5849364905389,
+      "tolerance": 1,
+      "explanation": "300°C − 1.4°W deviation − 4°W variation = 295°T. East is added, west is subtracted when going from compass to true."
+    },
+    {
+      "id": "dr",
+      "type": "position",
+      "prompt": "Plot your DR position at 10:50.",
+      "truth": {
+        "lat": 47.41335334127172,
+        "lon": -14.169091157114082
+      },
+      "truthLabel": "DR 10:50",
+      "tolerance": 0.3,
+      "explanation": "Plotting every leg from the departure fix gives the DR at 47°24.8'N 014°10.1'W."
+    }
+  ],
+  "solution": [
+    "Leg 1: 300°C, deviation 1.2°W, variation 4°W → 295°T for 2.5 nm (difference of the log readings).",
+    "Leg 2: 215°C, deviation 0.0°E, variation 4°W → 211°T for 4.0 nm (difference of the log readings).",
+    "Leg 3: 113°C, deviation 3.3°E, variation 4°W → 112°T for 4.3 nm (difference of the log readings).",
+    "Lay off each leg from the end of the previous one, starting at the departure fix.",
+    "DR at 10:50: 47°24.8'N 014°10.1'W."
+  ]
+}

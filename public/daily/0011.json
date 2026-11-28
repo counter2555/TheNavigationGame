@@ -1,0 +1,89 @@
+{
+  "format": 1,
+  "id": 11,
+  "date": "2026-12-08",
+  "engine": "0.1.0",
+  "template": "bearing-fix",
+  "seed": 3000710508,
+  "difficulty": 1,
+  "disciplines": [
+    "bearings"
+  ],
+  "title": "Three-bearing fix",
+  "regionId": "merrow-sound",
+  "briefing": "At 09:00 you take bearings of charted marks with the hand-bearing compass. Variation is 4°W. Your DR is marked on the chart, but the tide has been stronger than expected, so trust the bearings, not the DR.",
+  "knownPositions": [
+    {
+      "label": "DR 09:00",
+      "pos": {
+        "lat": 47.59958907201587,
+        "lon": -14.16548863410631
+      },
+      "kind": "dr"
+    }
+  ],
+  "log": [],
+  "observations": [
+    {
+      "time": "09:00",
+      "mark": "Merrow Head Lt",
+      "reading": "358°M",
+      "kind": "magnetic-bearing",
+      "value": 358
+    },
+    {
+      "time": "09:00",
+      "mark": "St Brannoc Spire",
+      "reading": "046°M",
+      "kind": "magnetic-bearing",
+      "value": 46
+    },
+    {
+      "time": "09:00",
+      "mark": "Gull Haven Water Tower",
+      "reading": "085°M",
+      "kind": "magnetic-bearing",
+      "value": 85
+    }
+  ],
+  "deviationCard": [],
+  "kit": [
+    "protractor",
+    "scale-rule",
+    "dividers"
+  ],
+  "missing": [
+    "plotter"
+  ],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "convert",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "Merrow Head Lt bore 358°M. What is that in degrees true?",
+      "truth": 354,
+      "tolerance": 0.5,
+      "explanation": "358°M − 4°W variation = 354°T. The hand-bearing compass has no deviation."
+    },
+    {
+      "id": "fix",
+      "type": "position",
+      "prompt": "Plot the bearings and mark your fix at 09:00.",
+      "truth": {
+        "lat": 47.62907219612971,
+        "lon": -14.142110424186104
+      },
+      "truthLabel": "True position 09:00",
+      "tolerance": 0.2,
+      "explanation": "The lines cross at about 47°37.7'N 014°08.6'W. The true position was 0.09 nm away: hand-bearing compass readings are only good to about ±1°."
+    }
+  ],
+  "solution": [
+    "Merrow Head Lt: 358°M → 354°T. Draw the line from the mark on the reciprocal, 174°T.",
+    "St Brannoc Spire: 046°M → 042°T. Draw the line from the mark on the reciprocal, 222°T.",
+    "Gull Haven Water Tower: 085°M → 081°T. Draw the line from the mark on the reciprocal, 261°T.",
+    "The three lines form a small triangle (cocked hat). Put the fix in its middle.",
+    "Expert fix: 47°37.7'N 014°08.6'W."
+  ]
+}

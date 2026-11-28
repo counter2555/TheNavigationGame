@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": 49,
+  "date": "2027-01-15",
+  "engine": "0.1.0",
+  "template": "bearing-fix",
+  "seed": 3201203293,
+  "difficulty": 2,
+  "disciplines": [
+    "bearings"
+  ],
+  "title": "Three-bearing fix",
+  "regionId": "merrow-sound",
+  "briefing": "At 15:20 you take bearings of charted marks with the hand-bearing compass. Variation is 4°W. Your DR is marked on the chart, but the tide has been stronger than expected, so trust the bearings, not the DR.",
+  "knownPositions": [
+    {
+      "label": "DR 15:20",
+      "pos": {
+        "lat": 47.60905139705008,
+        "lon": -14.016785469182167
+      },
+      "kind": "dr"
+    }
+  ],
+  "log": [],
+  "observations": [
+    {
+      "time": "15:20",
+      "mark": "Merrow Head Lt",
+      "reading": "317°M",
+      "kind": "magnetic-bearing",
+      "value": 317
+    },
+    {
+      "time": "15:20",
+      "mark": "Skerrow Beacon",
+      "reading": "240°M",
+      "kind": "magnetic-bearing",
+      "value": 240
+    },
+    {
+      "time": "15:20",
+      "mark": "St Brannoc Spire",
+      "reading": "351°M",
+      "kind": "magnetic-bearing",
+      "value": 351
+    }
+  ],
+  "deviationCard": [],
+  "kit": [
+    "plotter",
+    "dividers"
+  ],
+  "missing": [
+    "protractor",
+    "scale-rule"
+  ],
+  "conditions": [],
+  "tasks": [
+    {
+      "id": "convert",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "Merrow Head Lt bore 317°M. What is that in degrees true?",
+      "truth": 313,
+      "tolerance": 0.5,
+      "explanation": "317°M − 4°W variation = 313°T. The hand-bearing compass has no deviation."
+    },
+    {
+      "id": "fix",
+      "type": "position",
+      "prompt": "Plot the bearings and mark your fix at 15:20.",
+      "truth": {
+        "lat": 47.59713540931698,
+        "lon": -14.029957961943001
+      },
+      "truthLabel": "True position 15:20",
+      "tolerance": 0.3,
+      "explanation": "The lines cross at about 47°35.9'N 014°01.6'W. The true position was 0.17 nm away: hand-bearing compass readings are only good to about ±1°."
+    },
+    {
+      "id": "course",
+      "type": "direction",
+      "reference": "T",
+      "prompt": "From your fix, what is the true bearing of Gull Haven fairway?",
+      "truth": 66.47796450186381,
+      "tolerance": 2,
+      "explanation": "From the true position, Gull Haven fairway bears 066°T."
+    }
+  ],
+  "solution": [
+    "Merrow Head Lt: 317°M → 313°T. Draw the line from the mark on the reciprocal, 133°T.",
+    "Skerrow Beacon: 240°M → 236°T. Draw the line from the mark on the reciprocal, 056°T.",
+    "St Brannoc Spire: 351°M → 347°T. Draw the line from the mark on the reciprocal, 167°T.",
+    "The three lines form a small triangle (cocked hat). Put the fix in its middle.",
+    "Expert fix: 47°35.9'N 014°01.6'W."
+  ]
+}
