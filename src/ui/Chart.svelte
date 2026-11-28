@@ -9,45 +9,44 @@
     type LatLon,
   } from '../core/geo';
   import { MercatorProjection, type Point } from '../core/projection';
-  import type { Scenario } from '../core/scenario';
-  import type { Debrief, DeclaredFix } from '../core/voyage';
-  import type { DrMark, PencilLine, Tool } from './plot';
+  import type { Region } from '../core/scenario';
+  import type { ChartMark, DrMark, LineAids, PencilLine, Pin, Reveal, Tool } from './plot';
 
   interface Props {
-    scenario: Scenario;
+    region: Region;
     tool: Tool;
+    aids: LineAids;
     lines: PencilLine[];
     marks: DrMark[];
-    fixes: readonly DeclaredFix[];
-    fixLabel: (fix: DeclaredFix) => string;
-    departureLabel: string;
-    debrief: Debrief | null;
+    chartMarks: ChartMark[];
+    pins: Pin[];
+    reveal: Reveal | null;
     onaddline: (a: LatLon, b: LatLon) => void;
     onaddmark: (pos: LatLon) => void;
-    ondeclarefix: (pos: LatLon) => void;
-    onerase: (kind: 'line' | 'mark' | 'fix', id: number) => void;
+    onpoint: (pos: LatLon) => void;
+    onerase: (kind: 'line' | 'mark' | 'pin', id: number) => void;
   }
 
   let {
-    scenario,
+    region,
     tool,
+    aids,
     lines,
     marks,
-    fixes,
-    fixLabel,
-    departureLabel,
-    debrief,
+    chartMarks,
+    pins,
+    reveal,
     onaddline,
     onaddmark,
-    ondeclarefix,
+    onpoint,
     onerase,
   }: Props = $props();
 
   const MARGIN = 80;
-  const SNAP_PX = 12;
+  const SNAP_PX = 14;
 
-  const proj = $derived(new MercatorProjection(scenario.chartBounds));
-  /** Visible chart area. Resets when the scenario changes; pan and zoom overwrite it. */
+  const proj = $derived(new MercatorProjection(region.chartBounds));
+  /** Visible chart area. Resets when the region changes; pan and zoom overwrite it. */
   let vb = $derived({
     x: -MARGIN,
     y: -MARGIN,
@@ -61,25 +60,33 @@
   /** Chart units per screen pixel (preserveAspectRatio "meet"). */
   const px = $derived(Math.max(vb.w / clientW, vb.h / clientH));
 
-  let pan: { x: number; y: number; vbx: number; vby: number } | null = null;
-  let draft: { a: LatLon; b: LatLon } | null = $state(null);
+  type Drag =
+    | { kind: 'pan'; x: number; y: number; vbx: number; vby: number }
+    | { kind: 'line' | 'dividers'; a: LatLon; b: LatLon };
+  let drag: Drag | null = $state(null);
   let hover: LatLon | null = $state(null);
+
+  /** Active touch pointers, for pinch zoom. */
+  // Not reactive on purpose: only read inside event handlers.
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinch: { dist: number; vb: typeof vb; mid: Point } | null = null;
 
   const xy = (p: LatLon): Point => proj.toXY(p);
 
-  function toSvg(e: PointerEvent | WheelEvent): Point {
+  function clientToSvg(clientX: number, clientY: number): Point {
     const ctm = svgEl?.getScreenCTM();
     if (!ctm) return { x: 0, y: 0 };
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    const p = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse());
     return { x: p.x, y: p.y };
   }
 
-  /** Snap to a charted mark, the departure or a fix when the pointer is close to it. */
+  /** Snap to a charted mark, a known position or a player's mark when the pointer is close. */
   function snapToMark(pt: Point): LatLon | null {
     const candidates: LatLon[] = [
-      ...scenario.landmarks.map((l) => l.pos),
-      scenario.start,
-      ...fixes.map((f) => f.pos),
+      ...region.landmarks.map((l) => l.pos),
+      ...chartMarks.map((m) => m.pos),
+      ...pins.map((p) => p.pos),
       ...marks.map((m) => m.pos),
     ];
     for (const c of candidates) {
@@ -89,55 +96,92 @@
     return null;
   }
 
-  function rulerEnd(a: LatLon, pt: Point, free: boolean): LatLon {
+  function lineEnd(a: LatLon, pt: Point, free: boolean): LatLon {
     const raw = proj.fromXY(pt);
     if (free) return raw;
     const mark = snapToMark(pt);
     if (mark) return mark;
-    const brg = Math.round(rhumbBearing(a, raw)) % 360;
-    const dist = Math.round(rhumbDistanceNm(a, raw) * 10) / 10;
+    if (aids.angle !== 'snap' && aids.distance !== 'snap') return raw;
+    let brg = rhumbBearing(a, raw);
+    let dist = rhumbDistanceNm(a, raw);
+    if (aids.angle === 'snap') brg = Math.round(brg) % 360;
+    if (aids.distance === 'snap') dist = Math.round(dist * 10) / 10;
     return rhumbDestination(a, brg, dist);
+  }
+
+  function zoomAt(pt: Point, factor: number) {
+    const w = Math.min(Math.max(vb.w * factor, proj.width / 25), proj.width * 2);
+    const k = w / vb.w;
+    vb = { x: pt.x - (pt.x - vb.x) * k, y: pt.y - (pt.y - vb.y) * k, w, h: vb.h * k };
   }
 
   function onpointerdown(e: PointerEvent) {
     if (!svgEl) return;
-    if (e.button === 1 || (e.button === 0 && tool === 'pan')) {
-      pan = { x: e.clientX, y: e.clientY, vbx: vb.x, vby: vb.y };
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try {
       svgEl.setPointerCapture(e.pointerId);
+    } catch {
+      // Capture can fail for pointers the browser no longer tracks; dragging still works.
+    }
+    if (pointers.size === 2) {
+      // Second finger: switch to pinch zoom and drop whatever the first finger started.
+      const [p1, p2] = [...pointers.values()];
+      if (p1 && p2) {
+        pinch = {
+          dist: Math.hypot(p1.x - p2.x, p1.y - p2.y),
+          vb: { ...vb },
+          mid: clientToSvg((p1.x + p2.x) / 2, (p1.y + p2.y) / 2),
+        };
+      }
+      drag = null;
+      return;
+    }
+    if (e.button === 1 || (e.button === 0 && tool === 'pan')) {
+      drag = { kind: 'pan', x: e.clientX, y: e.clientY, vbx: vb.x, vby: vb.y };
       e.preventDefault();
       return;
     }
     if (e.button !== 0) return;
-    const pt = toSvg(e);
+    const pt = clientToSvg(e.clientX, e.clientY);
     const pos = (e.shiftKey ? null : snapToMark(pt)) ?? proj.fromXY(pt);
-    if (tool === 'ruler') {
-      draft = { a: pos, b: pos };
-      svgEl.setPointerCapture(e.pointerId);
-    } else if (tool === 'dr') {
-      onaddmark(pos);
-    } else if (tool === 'fix') {
-      ondeclarefix(pos);
-    }
+    if (tool === 'line' || tool === 'dividers') drag = { kind: tool, a: pos, b: pos };
+    else if (tool === 'dr') onaddmark(pos);
+    else if (tool === 'point') onpoint(pos);
   }
 
   function onpointermove(e: PointerEvent) {
-    const pt = toSvg(e);
+    if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pointers.size === 2) {
+      const [p1, p2] = [...pointers.values()];
+      if (!p1 || !p2) return;
+      const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      vb = { ...pinch.vb };
+      zoomAt(pinch.mid, pinch.dist / Math.max(dist, 1));
+      return;
+    }
+    const pt = clientToSvg(e.clientX, e.clientY);
     hover = proj.fromXY(pt);
-    if (pan) {
+    if (!drag) return;
+    if (drag.kind === 'pan') {
       vb = {
         ...vb,
-        x: pan.vbx - (e.clientX - pan.x) * px,
-        y: pan.vby - (e.clientY - pan.y) * px,
+        x: drag.vbx - (e.clientX - drag.x) * px,
+        y: drag.vby - (e.clientY - drag.y) * px,
       };
-    } else if (draft) {
-      draft.b = rulerEnd(draft.a, pt, e.shiftKey);
+    } else if (drag.kind === 'line') {
+      drag.b = lineEnd(drag.a, pt, e.shiftKey);
+    } else {
+      drag.b = e.shiftKey ? proj.fromXY(pt) : (snapToMark(pt) ?? proj.fromXY(pt));
     }
   }
 
-  function onpointerup() {
-    if (draft && rhumbDistanceNm(draft.a, draft.b) >= 0.05) onaddline(draft.a, draft.b);
-    draft = null;
-    pan = null;
+  function onpointerup(e: PointerEvent) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (drag?.kind === 'line' && rhumbDistanceNm(drag.a, drag.b) >= 0.05) {
+      onaddline(drag.a, drag.b);
+    }
+    drag = null;
   }
 
   // Wheel zoom needs a non-passive listener so the page does not scroll.
@@ -146,11 +190,7 @@
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const pt = toSvg(e);
-      const factor = e.deltaY > 0 ? 1.15 : 1 / 1.15;
-      const w = Math.min(Math.max(vb.w * factor, proj.width / 25), proj.width * 2);
-      const k = w / vb.w;
-      vb = { x: pt.x - (pt.x - vb.x) * k, y: pt.y - (pt.y - vb.y) * k, w, h: vb.h * k };
+      zoomAt(clientToSvg(e.clientX, e.clientY), e.deltaY > 0 ? 1.15 : 1 / 1.15);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => {
@@ -165,11 +205,11 @@
     for (let m = Math.ceil(from * 60 - 1e-9); m <= to * 60 + 1e-9; m++) out.push(m);
     return out;
   };
-  const latMinutes = $derived(minutes(scenario.chartBounds.south, scenario.chartBounds.north));
-  const lonMinutes = $derived(minutes(scenario.chartBounds.west, scenario.chartBounds.east));
+  const latMinutes = $derived(minutes(region.chartBounds.south, region.chartBounds.north));
+  const lonMinutes = $derived(minutes(region.chartBounds.west, region.chartBounds.east));
 
   const landPaths = $derived(
-    scenario.land.map((l) =>
+    region.land.map((l) =>
       l.polygon
         .map((p, i) => {
           const q = xy(p);
@@ -181,7 +221,7 @@
   );
 
   const rose = $derived.by(() => {
-    const b = scenario.chartBounds;
+    const b = region.chartBounds;
     const c = xy({
       lat: b.south + 0.2 * (b.north - b.south),
       lon: b.east - 0.35 * (b.east - b.west),
@@ -196,21 +236,28 @@
   });
 
   const variationLabel = $derived(
-    `Var ${String(Math.abs(scenario.variationDeg))}°${scenario.variationDeg < 0 ? 'W' : 'E'}`,
+    `Var ${String(Math.abs(region.variationDeg))}°${region.variationDeg < 0 ? 'W' : 'E'}`,
   );
 
-  const destinationRadius = $derived.by(() => {
-    const d = scenario.destination;
-    return Math.abs(xy(d.pos).y - xy(rhumbDestination(d.pos, 0, d.radiusNm)).y);
-  });
+  const radiusUnits = (pos: LatLon, nm: number) =>
+    Math.abs(xy(pos).y - xy(rhumbDestination(pos, 0, nm)).y);
 
-  const draftInfo = $derived.by(() => {
-    if (!draft) return null;
-    const brg = rhumbBearing(draft.a, draft.b);
-    return {
-      text: `${formatBearing(brg)}T / ${formatBearing(normalizeDeg(brg + 180))}T · ${rhumbDistanceNm(draft.a, draft.b).toFixed(1)} nm`,
-      at: xy(draft.b),
-    };
+  const readout = $derived.by(() => {
+    if (!drag || drag.kind === 'pan') return null;
+    const dist = rhumbDistanceNm(drag.a, drag.b);
+    const parts: string[] = [];
+    if (drag.kind === 'dividers') {
+      parts.push(`${dist.toFixed(2)} nm`);
+    } else {
+      const brg = rhumbBearing(drag.a, drag.b);
+      if (aids.angle === 'snap') {
+        parts.push(`${formatBearing(brg)}T / ${formatBearing(normalizeDeg(brg + 180))}T`);
+      } else if (aids.angle === 'readout') {
+        parts.push(`${normalizeDeg(brg).toFixed(1)}°T`);
+      }
+      if (aids.distance === 'snap') parts.push(`${dist.toFixed(1)} nm`);
+    }
+    return parts.length ? { text: parts.join(' · '), at: xy(drag.b) } : null;
   });
 </script>
 
@@ -224,17 +271,18 @@
     {onpointerdown}
     {onpointermove}
     {onpointerup}
+    onpointercancel={onpointerup}
     onpointerleave={() => (hover = null)}
   >
     <rect class="sea" x="0" y="0" width={proj.width} height={proj.height} />
 
     <!-- graticule every 5' -->
     {#each latMinutes.filter((m) => m % 5 === 0) as m (m)}
-      {@const y = xy({ lat: m / 60, lon: scenario.chartBounds.west }).y}
+      {@const y = xy({ lat: m / 60, lon: region.chartBounds.west }).y}
       <line class="grid" x1="0" y1={y} x2={proj.width} y2={y} />
     {/each}
     {#each lonMinutes.filter((m) => m % 5 === 0) as m (m)}
-      {@const x = xy({ lat: scenario.chartBounds.north, lon: m / 60 }).x}
+      {@const x = xy({ lat: region.chartBounds.north, lon: m / 60 }).x}
       <line class="grid" x1={x} y1="0" x2={x} y2={proj.height} />
     {/each}
 
@@ -255,7 +303,7 @@
           <text x={lp.x} y={lp.y} class="rose-label" font-size="11">{t}</text>
         {/if}
       {/each}
-      {#each [scenario.variationDeg] as v (v)}
+      {#each [region.variationDeg] as v (v)}
         {@const tip = polar(rose.c, rose.r * 0.7, v)}
         {@const tail = polar(rose.c, rose.r * 0.7, v + 180)}
         <line class="mag" x1={tail.x} y1={tail.y} x2={tip.x} y2={tip.y} />
@@ -264,36 +312,8 @@
       <text x={rose.c.x} y={rose.c.y + 36} class="rose-label" font-size="10">{variationLabel}</text>
     </g>
 
-    <!-- destination and departure -->
-    <circle
-      class="destination"
-      cx={xy(scenario.destination.pos).x}
-      cy={xy(scenario.destination.pos).y}
-      r={destinationRadius}
-    />
-    <text
-      class="label"
-      x={xy(scenario.destination.pos).x + destinationRadius + 4 * px}
-      y={xy(scenario.destination.pos).y}
-      font-size={11 * px}
-    >
-      {scenario.destination.name}
-    </text>
-    <g class="fix-symbol">
-      <circle cx={xy(scenario.start).x} cy={xy(scenario.start).y} r={6 * px} />
-      <circle cx={xy(scenario.start).x} cy={xy(scenario.start).y} r={1.5 * px} class="dot" />
-    </g>
-    <text
-      class="label"
-      x={xy(scenario.start).x + 9 * px}
-      y={xy(scenario.start).y + 4 * px}
-      font-size={11 * px}
-    >
-      {departureLabel}
-    </text>
-
     <!-- landmarks -->
-    {#each scenario.landmarks as l (l.id)}
+    {#each region.landmarks as l (l.id)}
       {@const p = xy(l.pos)}
       {@const s = 5 * px}
       <g class="landmark {l.kind}">
@@ -314,6 +334,28 @@
       </g>
     {/each}
 
+    <!-- briefing marks: departure fix, DR, destination -->
+    {#each chartMarks as m, i (i)}
+      {@const p = xy(m.pos)}
+      {#if m.kind === 'destination'}
+        {@const r = radiusUnits(m.pos, m.radiusNm ?? 0.5)}
+        <circle class="destination" cx={p.x} cy={p.y} {r} />
+        <text class="label" x={p.x + r + 4 * px} y={p.y} font-size={11 * px}>{m.label}</text>
+      {:else if m.kind === 'fix'}
+        <g class="fix-symbol">
+          <circle cx={p.x} cy={p.y} r={6 * px} />
+          <circle cx={p.x} cy={p.y} r={1.5 * px} class="dot" />
+        </g>
+        <text class="label" x={p.x + 9 * px} y={p.y + 4 * px} font-size={11 * px}>{m.label}</text>
+      {:else}
+        <g class="known-dr">
+          <line x1={p.x - 6 * px} y1={p.y} x2={p.x + 6 * px} y2={p.y} />
+          <line x1={p.x} y1={p.y - 6 * px} x2={p.x} y2={p.y + 6 * px} />
+        </g>
+        <text class="label" x={p.x + 9 * px} y={p.y - 3 * px} font-size={11 * px}>{m.label}</text>
+      {/if}
+    {/each}
+
     <!-- player's plot -->
     {#each lines as l (l.id)}
       {@const a = xy(l.a)}
@@ -326,7 +368,7 @@
           y1={a.y}
           x2={b.x}
           y2={b.y}
-          stroke-width={10 * px}
+          stroke-width={14 * px}
           role="button"
           tabindex="-1"
           onpointerdown={(e) => {
@@ -359,69 +401,77 @@
       </g>
     {/each}
 
-    {#each fixes as f (f.id)}
+    {#each pins as f (f.id)}
       {@const p = xy(f.pos)}
       <g
-        class="fix-symbol player"
+        class="fix-symbol player {f.kind}"
         role="button"
         tabindex="-1"
         onpointerdown={(e) => {
-          if (tool !== 'erase' || debrief) return;
+          if (tool !== 'erase' || !f.erasable) return;
           e.stopPropagation();
-          onerase('fix', f.id);
+          onerase('pin', f.id);
         }}
       >
-        <circle cx={p.x} cy={p.y} r={6 * px} />
+        <circle cx={p.x} cy={p.y} r={7 * px} />
         <circle cx={p.x} cy={p.y} r={1.5 * px} class="dot" />
-        <text class="label pencil-label" x={p.x + 9 * px} y={p.y + 4 * px} font-size={10 * px}>
-          {fixLabel(f)}
+        <text class="label pencil-label" x={p.x + 10 * px} y={p.y + 4 * px} font-size={10 * px}>
+          {f.label}
         </text>
       </g>
     {/each}
 
-    <!-- debrief: the truth -->
-    {#if debrief}
-      <polyline
-        class="true-track"
-        points={debrief.trueTrack
-          .map((t) => `${String(xy(t.pos).x)},${String(xy(t.pos).y)}`)
-          .join(' ')}
-      />
-      {#each debrief.fixes as f (f.id)}
-        {@const a = xy(f.pos)}
-        {@const b = xy(f.truePos)}
+    <!-- reveal: the truth -->
+    {#if reveal}
+      {#if reveal.track.length > 1}
+        <polyline
+          class="true-track"
+          points={reveal.track.map((t) => `${String(xy(t).x)},${String(xy(t).y)}`).join(' ')}
+        />
+      {/if}
+      {#each reveal.errors as err, i (i)}
+        {@const a = xy(err.a)}
+        {@const b = xy(err.b)}
         <line class="error" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-        <circle class="true-pos" cx={b.x} cy={b.y} r={4 * px} />
       {/each}
-      <circle
-        class="true-pos final"
-        cx={xy(debrief.finalTruePos).x}
-        cy={xy(debrief.finalTruePos).y}
-        r={6 * px}
-      />
+      {#each reveal.points as t, i (i)}
+        {@const p = xy(t.pos)}
+        <circle class="true-pos" cx={p.x} cy={p.y} r={4.5 * px} />
+        <text class="label truth-label" x={p.x + 8 * px} y={p.y + 14 * px} font-size={10 * px}>
+          {t.label}
+        </text>
+      {/each}
     {/if}
 
-    {#if draft && draftInfo}
-      {@const a = xy(draft.a)}
-      {@const b = xy(draft.b)}
-      <line class="ruler" x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
-      <g transform="translate({draftInfo.at.x + 12 * px},{draftInfo.at.y - 12 * px})">
-        <rect
-          class="readout-bg"
-          x={-4 * px}
-          y={-14 * px}
-          width={190 * px}
-          height={20 * px}
-          rx={3 * px}
-        />
-        <text class="readout" font-size={12 * px}>{draftInfo.text}</text>
-      </g>
+    {#if drag && drag.kind !== 'pan'}
+      {@const a = xy(drag.a)}
+      {@const b = xy(drag.b)}
+      <line
+        class={drag.kind === 'line' ? 'ruler' : 'dividers'}
+        x1={a.x}
+        y1={a.y}
+        x2={b.x}
+        y2={b.y}
+      />
+      {#if readout}
+        <g transform="translate({readout.at.x + 12 * px},{readout.at.y - 12 * px})">
+          <rect
+            class="readout-bg"
+            x={-4 * px}
+            y={-14 * px}
+            width={(readout.text.length * 6.6 + 8) * px}
+            height={20 * px}
+            rx={3 * px}
+          />
+          <text class="readout" font-size={12 * px}>{readout.text}</text>
+        </g>
+      {/if}
     {/if}
 
     <!-- border with latitude / longitude scales -->
     <rect class="border" x="0" y="0" width={proj.width} height={proj.height} />
     {#each latMinutes as m (m)}
-      {@const y = xy({ lat: m / 60, lon: scenario.chartBounds.west }).y}
+      {@const y = xy({ lat: m / 60, lon: region.chartBounds.west }).y}
       {@const len = m % 5 === 0 ? 12 : 6}
       <line class="tick" x1={-len} y1={y} x2="0" y2={y} />
       <line class="tick" x1={proj.width} y1={y} x2={proj.width + len} y2={y} />
@@ -432,7 +482,7 @@
       {/if}
     {/each}
     {#each lonMinutes as m (m)}
-      {@const x = xy({ lat: scenario.chartBounds.north, lon: m / 60 }).x}
+      {@const x = xy({ lat: region.chartBounds.north, lon: m / 60 }).x}
       {@const len = m % 5 === 0 ? 12 : 6}
       <line class="tick" x1={x} y1={-len} x2={x} y2="0" />
       <line class="tick" x1={x} y1={proj.height} x2={x} y2={proj.height + len} />
@@ -454,7 +504,7 @@
     position: relative;
     width: 100%;
     height: 100%;
-    min-height: 320px;
+    min-height: 260px;
   }
   svg.chart {
     width: 100%;
@@ -463,13 +513,15 @@
     background: var(--chart-margin);
     touch-action: none;
     user-select: none;
+    -webkit-user-select: none;
   }
   svg.tool-pan {
     cursor: grab;
   }
-  svg.tool-ruler,
+  svg.tool-line,
+  svg.tool-dividers,
   svg.tool-dr,
-  svg.tool-fix {
+  svg.tool-point {
     cursor: crosshair;
   }
   svg.tool-erase {
@@ -554,7 +606,8 @@
     stroke-width: 1.2;
     vector-effect: non-scaling-stroke;
   }
-  .fix-symbol circle {
+  .fix-symbol circle,
+  .known-dr line {
     fill: none;
     stroke: var(--ink);
     stroke-width: 1.5;
@@ -568,6 +621,13 @@
   }
   .fix-symbol.player .dot {
     fill: var(--pencil);
+  }
+  .fix-symbol.pending circle {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .fix-symbol.pending .dot {
+    fill: var(--accent);
   }
   .pencil {
     stroke: var(--pencil);
@@ -593,6 +653,12 @@
     stroke-width: 2;
     vector-effect: non-scaling-stroke;
   }
+  .dividers {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+    vector-effect: non-scaling-stroke;
+  }
   .readout-bg {
     fill: var(--panel);
     opacity: 0.92;
@@ -616,11 +682,8 @@
   .true-pos {
     fill: var(--truth);
   }
-  .true-pos.final {
-    fill: none;
-    stroke: var(--truth);
-    stroke-width: 2;
-    vector-effect: non-scaling-stroke;
+  .truth-label {
+    fill: var(--truth);
   }
   .cursor-pos {
     position: absolute;

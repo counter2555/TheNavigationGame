@@ -78,26 +78,28 @@ What stays: geodesy, projection, the deterministic DOM-free core, the chart rend
 
 ### Phase 0: Setup & Prototype (7 weeks)
 
-| #    | Task                                                                                                                                     | Est. | Status |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------ |
-| 0.1  | Repo setup: Vite + TypeScript, ESLint/Prettier, Vitest, CI, Pages deploy                                                                 | 3 d  | Done   |
-| 0.2  | UI framework decision (React vs. Svelte spikes) → Svelte 5                                                                               | 2 d  | Done   |
-| 0.3  | Geodesy module: rhumb line, Mercator, formatting, tests                                                                                  | 4 d  | Done   |
-| 0.4  | Simulation core: fixed timestep, seeded RNG, vessel model, current, grounding                                                            | 5 d  | Done   |
-| 0.5  | Instruments: steering compass, log, hand-bearing compass                                                                                 | 3 d  | Done   |
-| 0.6  | Chart: Mercator chart of a test region, pan/zoom, scales, compass rose                                                                   | 4 d  | Done   |
-| 0.7  | Tools: ruler with readout and snapping, DR mark, eraser                                                                                  | 4 d  | Done   |
-| 0.8  | Bearing observation                                                                                                                      | 2 d  | Done   |
-| 0.9  | Fix declaration + debrief                                                                                                                | 3 d  | Done   |
-| 0.10 | Paper prototype of plotting tools                                                                                                        | 2 d  | Open   |
-| 0.11 | Playtest with 3–5 people, go/no-go                                                                                                       | 3 d  | Open   |
-| 0.12 | **Daily-format spike:** one hand-made snapshot challenge with 3 tasks, ratings and a share card, tested in the same playtest, on a phone | 4 d  | New    |
+| #    | Task                                                                                                                                     | Est. | Status                                |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------- |
+| 0.1  | Repo setup: Vite + TypeScript, ESLint/Prettier, Vitest, CI, Pages deploy                                                                 | 3 d  | Done                                  |
+| 0.2  | UI framework decision (React vs. Svelte spikes) → Svelte 5                                                                               | 2 d  | Done                                  |
+| 0.3  | Geodesy module: rhumb line, Mercator, formatting, tests                                                                                  | 4 d  | Done                                  |
+| 0.4  | Simulation core: fixed timestep, seeded RNG, vessel model, current, grounding                                                            | 5 d  | Done                                  |
+| 0.5  | Instruments: steering compass, log, hand-bearing compass                                                                                 | 3 d  | Done                                  |
+| 0.6  | Chart: Mercator chart of a test region, pan/zoom, scales, compass rose                                                                   | 4 d  | Done                                  |
+| 0.7  | Tools: ruler with readout and snapping, DR mark, eraser                                                                                  | 4 d  | Done                                  |
+| 0.8  | Bearing observation                                                                                                                      | 2 d  | Done                                  |
+| 0.9  | Fix declaration + debrief                                                                                                                | 3 d  | Done                                  |
+| 0.10 | Paper prototype of plotting tools                                                                                                        | 2 d  | Open                                  |
+| 0.11 | Playtest with 3–5 people, go/no-go                                                                                                       | 3 d  | Open                                  |
+| 0.12 | **Daily-format spike:** one hand-made snapshot challenge with 3 tasks, ratings and a share card, tested in the same playtest, on a phone | 4 d  | Done (as a vertical slice, see below) |
 
 **M0 exit criteria:** Playtesters understand the hidden-truth idea, manage a bearing fix, want to try again, and the daily-format spike gets them to share or say they would share the result.
 
 ---
 
 ### Phase 1: Daily Fix Launch (18 weeks)
+
+**Progress (2026-11-28):** a first playable vertical slice of the daily exists. It covers, fully or in part: 1A.1 keyed noise (done), 1A.2 challenge format (done; versioned JSON, validation through the reference solver, no separate JSON schema yet), 1A.3 answer engine (position, direction, distance; "decision" still open), 1A.4 snapshot challenges (passages still open), 1A.5 kit system (done; conditions only as labels), 1B.1 mobile layout, 1B.2 pinch zoom (loupe and nudge still open), 1B.5 kit-driven tool tray, 1B.6 answer inputs (degree dial still open), 1C.1–1C.3, 1C.4 share text with Web Share API and clipboard (Open Graph image still open), 1C.5–1C.7, 1D.1 generator CLI, 1D.2 reference solver, 1D.3 three of eight templates (DR from the log, bearing fix, doubling the angle), 1D.4 weekday scheduling (difficulty estimator still open), 1D.5 a development-only preview route instead of a review page. 60 puzzles are generated in `public/daily/`.
 
 Five work streams. 1A and 1B can partly run in parallel; 1D needs 1A.
 
@@ -278,7 +280,7 @@ Shared deterministic core ─► Server verification (P3)
 
 ## 9. Next Steps
 
-1. Run the Phase 0 playtest (0.10, 0.11) and add the daily-format spike (0.12) to it.
+1. Run the Phase 0 playtest (0.10, 0.11) with the daily slice on phones.
 2. Implement keyed noise (1A.1) and draft the challenge JSON schema (1A.2), including one example puzzle by hand.
 3. Decide the open concept questions: local date vs. UTC, hard mode, hints (concept.md §19).
 4. Pick a short name and check domain availability for the daily.

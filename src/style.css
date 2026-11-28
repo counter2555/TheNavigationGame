@@ -80,3 +80,7 @@ input {
   background: var(--sea);
   color: var(--ink);
 }
+
+a {
+  color: var(--accent);
+}

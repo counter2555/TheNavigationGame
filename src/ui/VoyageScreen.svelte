@@ -1,18 +1,35 @@
 <script lang="ts">
-  import { formatBearing } from './core/angle';
-  import { formatLat, formatLon, type LatLon } from './core/geo';
-  import { deviationAt } from './core/scenario';
-  import { merrowSound } from './core/scenarios/merrowSound';
-  import { formatClock, Voyage, type Debrief, type DeclaredFix } from './core/voyage';
-  import Chart from './ui/Chart.svelte';
-  import { TOOLS, type DrMark, type PencilLine, type Tool } from './ui/plot';
+  import { formatBearing } from '../core/angle';
+  import { formatLat, formatLon, type LatLon } from '../core/geo';
+  import { deviationAt } from '../core/scenario';
+  import { merrowSound } from '../core/scenarios/merrowSound';
+  import { formatClock, Voyage, type Debrief, type DeclaredFix } from '../core/voyage';
+  import Chart from './Chart.svelte';
+  import {
+    FULL_AIDS,
+    TOOL_INFO,
+    type DrMark,
+    type PencilLine,
+    type Pin,
+    type Reveal,
+    type Tool,
+  } from './plot';
+
+  const TOOLS = (['pan', 'line', 'dividers', 'dr', 'point', 'erase'] as const).map((id) =>
+    id === 'point'
+      ? {
+          ...TOOL_INFO.point,
+          hint: 'Tap to declare where you are now. Fixes are scored after the voyage.',
+        }
+      : TOOL_INFO[id],
+  );
 
   const scenario = merrowSound;
   let voyage = new Voyage(scenario);
   let view = $state.raw(voyage.view());
-  let debrief: Debrief | null = $state.raw(null);
+  let debrief = $state.raw<Debrief | null>(null);
 
-  let tool: Tool = $state('ruler');
+  let tool: Tool = $state('line');
   let lines: PencilLine[] = $state([]);
   let marks: DrMark[] = $state([]);
   let nextId = 1;
@@ -55,7 +72,7 @@
     marks.push({ id: nextId++, pos, label: `DR ${view.clock}` });
   }
 
-  function erase(kind: 'line' | 'mark' | 'fix', id: number) {
+  function erase(kind: 'line' | 'mark' | 'pin', id: number) {
     if (kind === 'line') lines = lines.filter((l) => l.id !== id);
     else if (kind === 'mark') marks = marks.filter((m) => m.id !== id);
     else
@@ -95,6 +112,29 @@
     const dev = deviationAt(scenario.deviation, heading);
     return { heading, dev };
   });
+  const pins: Pin[] = $derived(
+    view.fixes.map((f) => ({
+      id: f.id,
+      pos: f.pos,
+      label: fixLabel(f),
+      kind: 'fix' as const,
+      erasable: !debrief,
+    })),
+  );
+
+  const reveal: Reveal | null = $derived(
+    debrief
+      ? {
+          track: debrief.trueTrack.map((t) => t.pos),
+          points: [
+            ...debrief.fixes.map((f) => ({ pos: f.truePos, label: '' })),
+            { pos: debrief.finalTruePos, label: 'True position' },
+          ],
+          errors: debrief.fixes.map((f) => ({ a: f.pos, b: f.truePos })),
+        }
+      : null,
+  );
+
   const fmtDev = (d: number) => `${Math.abs(d).toFixed(1)}°${d < 0 ? 'W' : 'E'}`;
 </script>
 
@@ -102,7 +142,7 @@
 
 <div class="app">
   <header>
-    <h1>The Navigation Game</h1>
+    <h1><a href="#/">The Navigation Game</a></h1>
     <span class="subtitle">{scenario.title}</span>
     <span class="clock" title="Ship's clock">{view.clock}</span>
   </header>
@@ -121,17 +161,25 @@
       <span class="hint">{toolHint}</span>
     </div>
     <Chart
-      {scenario}
+      region={scenario}
       {tool}
+      aids={FULL_AIDS}
       {lines}
       {marks}
-      fixes={view.fixes}
-      {fixLabel}
-      departureLabel="Departure {clockAt(0)}"
-      {debrief}
+      chartMarks={[
+        { pos: scenario.start, label: 'Departure ' + clockAt(0), kind: 'fix' },
+        {
+          pos: scenario.destination.pos,
+          label: scenario.destination.name,
+          kind: 'destination',
+          radiusNm: scenario.destination.radiusNm,
+        },
+      ]}
+      {pins}
+      {reveal}
       onaddline={addLine}
       onaddmark={addMark}
-      ondeclarefix={(pos: LatLon) => {
+      onpoint={(pos: LatLon) => {
         act(() => voyage.declareFix(pos));
       }}
       onerase={erase}
