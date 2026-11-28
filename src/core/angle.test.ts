@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { formatBearing, normalizeDeg } from './angle';
+import { angleDiff, formatBearing, normalizeDeg } from './angle';
+
+describe('angleDiff', () => {
+  it.each([
+    [10, 350, 20],
+    [350, 10, -20],
+    [180, 0, 180],
+    [90, 90, 0],
+  ])('angleDiff(%d, %d) = %d', (a, b, d) => {
+    expect(angleDiff(a, b)).toBe(d);
+  });
+});
 
 describe('normalizeDeg', () => {
   it.each([
