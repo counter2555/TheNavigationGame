@@ -18,7 +18,7 @@ npm run build      # production build into dist/
 | Script                    | Purpose                                      |
 | ------------------------- | -------------------------------------------- |
 | `dev` / `preview`         | Vite dev server / serve the production build |
-| `typecheck`               | `tsc --noEmit`                               |
+| `typecheck`               | `svelte-check` (TypeScript + Svelte)         |
 | `lint` / `lint:fix`       | ESLint (type-aware)                          |
 | `format` / `format:check` | Prettier                                     |
 | `test` / `test:watch`     | Vitest                                       |
@@ -27,8 +27,9 @@ npm run build      # production build into dist/
 
 ```
 src/
-  core/   pure, deterministic simulation code (no DOM, no Math.random, no Date.now)
-  main.ts browser entry point
+  core/       pure, deterministic simulation code (no DOM, no Math.random, no Date.now)
+  App.svelte  root UI component (Svelte 5, see docs/decisions/0001-ui-framework.md)
+  main.ts     browser entry point
 ```
 
 ## CI / Deploy
