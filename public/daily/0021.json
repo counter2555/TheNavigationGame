@@ -1,69 +1,84 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 21,
   "date": "2026-12-18",
   "engine": "0.1.0",
-  "template": "simple-bearings",
+  "template": "simple-dr",
   "seed": 1121175895,
   "difficulty": 2,
   "disciplines": [
-    "bearings"
+    "dr"
   ],
-  "title": "Three bearings",
+  "title": "3 legs from a known start",
   "regionId": "merrow-sound",
-  "briefing": "At 11:10 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
-  "knownPositions": [],
+  "briefing": "At 07:20 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
+  "knownPositions": [
+    {
+      "label": "Start 07:20",
+      "pos": {
+        "lat": 47.618007429863795,
+        "lon": -13.980413136724383
+      },
+      "kind": "fix"
+    }
+  ],
   "clues": [
     {
-      "kind": "bearing",
-      "time": "11:10",
-      "mark": "Merrow Head Lt",
-      "bearing": 302,
-      "text": "Merrow Head Lt bears 302°.",
-      "line": {
-        "a": {
-          "lat": 47.678,
-          "lon": -14.15
-        },
-        "b": {
-          "lat": 47.559834474367385,
-          "lon": -13.86945391298542
+      "kind": "leg",
+      "time": "07:20",
+      "course": 230,
+      "distanceNm": 4,
+      "text": "07:20 Sailed 230° for 4.0 nm.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.618007429863795,
+            "lon": -13.980413136724383
+          },
+          "b": {
+            "lat": 47.575154922551356,
+            "lon": -14.056145178614742
+          }
         }
-      }
+      ]
     },
     {
-      "kind": "bearing",
-      "time": "11:10",
-      "mark": "Skerrow Beacon",
-      "bearing": 270,
-      "text": "Skerrow Beacon bears 270°.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
-        },
-        "b": {
-          "lat": 47.565999999999995,
-          "lon": -13.86967277519554
+      "kind": "leg",
+      "time": "08:00",
+      "course": 140,
+      "distanceNm": 3.5,
+      "text": "08:00 Sailed 140° for 3.5 nm.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.575154922551356,
+            "lon": -14.056145178614742
+          },
+          "b": {
+            "lat": 47.530468996702744,
+            "lon": -14.000588247784464
+          }
         }
-      }
+      ]
     },
     {
-      "kind": "bearing",
-      "time": "11:10",
-      "mark": "Gull Haven Water Tower",
-      "bearing": 350,
-      "text": "Gull Haven Water Tower bears 350°.",
-      "line": {
-        "a": {
-          "lat": 47.65,
-          "lon": -13.93
-        },
-        "b": {
-          "lat": 47.54222514600351,
-          "lon": -13.901819449871908
+      "kind": "leg",
+      "time": "08:35",
+      "course": 210,
+      "distanceNm": 2.5,
+      "text": "08:35 Sailed 210° for 2.5 nm.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.530468996702744,
+            "lon": -14.000588247784464
+          },
+          "b": {
+            "lat": 47.4943846048784,
+            "lon": -14.031432784920014
+          }
         }
-      }
+      ]
     }
   ],
   "maxTries": 3,
@@ -82,20 +97,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 11:10?",
+      "prompt": "Where is the ship at 09:00?",
       "truth": {
-        "lat": 47.56703301271191,
-        "lon": -13.906728340731934
+        "lat": 47.4943846048784,
+        "lon": -14.031432784920014
       },
-      "truthLabel": "Ship 11:10",
-      "tolerance": 0.25,
-      "explanation": "Three lines never meet exactly: compass bearings are only good to about a degree. The ship is inside or close to the small triangle."
+      "truthLabel": "Ship 09:00",
+      "tolerance": 0.3,
+      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
     }
   ],
   "solution": [
-    "Merrow Head Lt bears 302°. Draw a line from the mark on the opposite bearing, 122°.",
-    "Skerrow Beacon bears 270°. Draw a line from the mark on the opposite bearing, 090°.",
-    "Gull Haven Water Tower bears 350°. Draw a line from the mark on the opposite bearing, 170°.",
-    "The lines meet near 47°34.2'N 013°54.3'W. The ship was 0.16 nm from there."
+    "Leg 1: Sailed 230° for 4.0 nm.",
+    "Leg 2: Sailed 140° for 3.5 nm.",
+    "Leg 3: Sailed 210° for 2.5 nm.",
+    "The ship is at 47°29.7'N 014°01.9'W."
   ]
 }

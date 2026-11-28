@@ -14,6 +14,14 @@ export function isFinished(results: readonly TaskResult[], maxTries: number): bo
   return isSolved(results) || results.length >= maxTries;
 }
 
+/** Points each Draw hint costs. */
+export const HINT_COST = 10;
+
+/** Final daily score: tries score minus the cost of the hints used. */
+export function dailyScore(results: readonly TaskResult[], hintsUsed: number): number {
+  return Math.max(0, triesScore(results) - HINT_COST * hintsUsed);
+}
+
 /** Best try's score, minus 10 points for every extra try that was needed. */
 export function triesScore(results: readonly TaskResult[]): number {
   if (results.length === 0) return 0;

@@ -1,36 +1,57 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 5,
   "date": "2026-12-02",
   "engine": "0.1.0",
-  "template": "simple-range",
+  "template": "simple-latitude",
   "seed": 1790575113,
-  "difficulty": 1,
+  "difficulty": 2,
   "disciplines": [
-    "range"
+    "sun",
+    "bearings"
   ],
-  "title": "Bearing and distance",
+  "title": "Noon sight and a bearing",
   "regionId": "merrow-sound",
-  "briefing": "At 13:50 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "briefing": "At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line and cross it with the bearing.",
   "knownPositions": [],
   "clues": [
     {
-      "kind": "range",
-      "time": "13:50",
-      "mark": "Merrow Head Lt",
-      "bearing": 304,
-      "distanceNm": 2.3,
-      "text": "Merrow Head Lt bears 304°, 2.3 nm away.",
-      "line": {
-        "a": {
-          "lat": 47.678,
-          "lon": -14.15
-        },
-        "b": {
-          "lat": 47.65656427203363,
-          "lon": -14.102809423866148
+      "kind": "noon-sun",
+      "time": "12:37",
+      "altitude": 20.308333333333334,
+      "declination": -22.23,
+      "text": "Noon sight: the sun was due south at an altitude of 20°18.5′. Its declination today is S 22°13.8′.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.46166666666666,
+            "lon": -14.3
+          },
+          "b": {
+            "lat": 47.46166666666666,
+            "lon": -13.8
+          }
         }
-      }
+      ]
+    },
+    {
+      "kind": "bearing",
+      "time": "12:37",
+      "mark": "Merrow Head Lt",
+      "bearing": 16,
+      "text": "Merrow Head Lt bears 016°.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.678,
+            "lon": -14.15
+          },
+          "b": {
+            "lat": 47.441580269519996,
+            "lon": -14.25045994960621
+          }
+        }
+      ]
     }
   ],
   "maxTries": 3,
@@ -49,18 +70,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 13:50?",
+      "prompt": "Where is the ship at 12:37?",
       "truth": {
-        "lat": 47.65656427203363,
-        "lon": -14.102809423866148
+        "lat": 47.46651156530715,
+        "lon": -14.244797425181606
       },
-      "truthLabel": "Ship 13:50",
-      "tolerance": 0.2,
-      "explanation": "From Merrow Head Lt, go the opposite way (124°) for 2.3 nm."
+      "truthLabel": "Ship 12:37",
+      "tolerance": 0.5,
+      "explanation": "Your latitude was 47°27.7′N. Where that line crosses the bearing from Merrow Head Lt, there was the ship."
     }
   ],
   "solution": [
-    "The mark bears 304° from the ship, so the ship bears 124° from the mark.",
-    "Draw that line from Merrow Head Lt and measure 2.3 nm along it: 47°39.4'N 014°06.2'W."
+    "Latitude = 90° − 20°18.5′ − 22°13.8′ (south declination is subtracted) = 47°27.7′N.",
+    "Draw an east–west line at 47°27.7′N (use the scale on the chart side).",
+    "Merrow Head Lt bears 016°. Draw the line from the mark on 196°.",
+    "They cross at 47°27.7'N 014°14.5'W."
   ]
 }

@@ -1,78 +1,38 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 55,
   "date": "2027-01-21",
   "engine": "0.1.0",
-  "template": "simple-dr",
+  "template": "simple-range",
   "seed": 1053918324,
-  "difficulty": 2,
+  "difficulty": 1,
   "disciplines": [
-    "dr"
+    "range"
   ],
-  "title": "3 legs from a known start",
+  "title": "Bearing and distance",
   "regionId": "merrow-sound",
-  "briefing": "At 09:40 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
-  "knownPositions": [
-    {
-      "label": "Start 09:40",
-      "pos": {
-        "lat": 47.45777312056161,
-        "lon": -13.921681434800849
-      },
-      "kind": "fix"
-    }
-  ],
+  "briefing": "At 13:30 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "knownPositions": [],
   "clues": [
     {
-      "kind": "leg",
-      "time": "09:40",
-      "course": 195,
-      "distanceNm": 2.5,
-      "text": "09:40 Sailed 195° for 2.5 nm.",
-      "line": {
-        "a": {
-          "lat": 47.45777312056161,
-          "lon": -13.921681434800849
-        },
-        "b": {
-          "lat": 47.4175262111329,
-          "lon": -13.937625037936527
+      "kind": "range",
+      "time": "13:30",
+      "mark": "Skerrow Beacon",
+      "bearing": 64,
+      "distanceNm": 2.6,
+      "text": "Skerrow Beacon bears 064°, 2.6 nm away.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.566,
+            "lon": -14.097
+          },
+          "b": {
+            "lat": 47.54700391697247,
+            "lon": -14.154712088510934
+          }
         }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "10:05",
-      "course": 90,
-      "distanceNm": 3,
-      "text": "10:05 Sailed 090° for 3.0 nm.",
-      "line": {
-        "a": {
-          "lat": 47.4175262111329,
-          "lon": -13.937625037936527
-        },
-        "b": {
-          "lat": 47.4175262111329,
-          "lon": -13.863731676723859
-        }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "10:35",
-      "course": 105,
-      "distanceNm": 2,
-      "text": "10:35 Sailed 105° for 2.0 nm.",
-      "line": {
-        "a": {
-          "lat": 47.4175262111329,
-          "lon": -13.863731676723859
-        },
-        "b": {
-          "lat": 47.408898909629485,
-          "lon": -13.816151903739666
-        }
-      }
+      ]
     }
   ],
   "maxTries": 3,
@@ -91,20 +51,18 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 10:55?",
+      "prompt": "Where is the ship at 13:30?",
       "truth": {
-        "lat": 47.408898909629485,
-        "lon": -13.816151903739666
+        "lat": 47.54700391697247,
+        "lon": -14.154712088510934
       },
-      "truthLabel": "Ship 10:55",
-      "tolerance": 0.3,
-      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
+      "truthLabel": "Ship 13:30",
+      "tolerance": 0.2,
+      "explanation": "From Skerrow Beacon, go the opposite way (244°) for 2.6 nm."
     }
   ],
   "solution": [
-    "Leg 1: Sailed 195° for 2.5 nm.",
-    "Leg 2: Sailed 090° for 3.0 nm.",
-    "Leg 3: Sailed 105° for 2.0 nm.",
-    "The ship is at 47°24.5'N 013°49.0'W."
+    "The mark bears 064° from the ship, so the ship bears 244° from the mark.",
+    "Draw that line from Skerrow Beacon and measure 2.6 nm along it: 47°32.8'N 014°09.3'W."
   ]
 }

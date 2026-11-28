@@ -1,36 +1,56 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 33,
   "date": "2026-12-30",
   "engine": "0.1.0",
-  "template": "simple-range",
+  "template": "simple-latitude",
   "seed": 1154878228,
-  "difficulty": 1,
+  "difficulty": 2,
   "disciplines": [
-    "range"
+    "stars",
+    "bearings"
   ],
-  "title": "Bearing and distance",
+  "title": "Polaris and a bearing",
   "regionId": "merrow-sound",
-  "briefing": "At 11:10 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "briefing": "Polaris stands almost exactly above the North Pole, so its altitude is your latitude. Draw that latitude as an east–west line and cross it with the bearing.",
   "knownPositions": [],
   "clues": [
     {
-      "kind": "range",
-      "time": "11:10",
-      "mark": "Skerrow Beacon",
-      "bearing": 347,
-      "distanceNm": 4.9,
-      "text": "Skerrow Beacon bears 347°, 4.9 nm away.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
-        },
-        "b": {
-          "lat": 47.4864264447092,
-          "lon": -14.069793882488312
+      "kind": "polaris",
+      "time": "20:30",
+      "altitude": 47.556666666666665,
+      "text": "Polaris, the Pole Star, stood 47°33.4′ above the horizon (already corrected).",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.556666666666665,
+            "lon": -14.3
+          },
+          "b": {
+            "lat": 47.556666666666665,
+            "lon": -13.8
+          }
         }
-      }
+      ]
+    },
+    {
+      "kind": "bearing",
+      "time": "20:30",
+      "mark": "St Brannoc Spire",
+      "bearing": 35,
+      "text": "St Brannoc Spire bears 035°.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.69,
+            "lon": -14.06
+          },
+          "b": {
+            "lat": 47.53391353855438,
+            "lon": -14.222120169963318
+          }
+        }
+      ]
     }
   ],
   "maxTries": 3,
@@ -49,18 +69,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 11:10?",
+      "prompt": "Where is the ship at 20:30?",
       "truth": {
-        "lat": 47.4864264447092,
-        "lon": -14.069793882488312
+        "lat": 47.553376559913154,
+        "lon": -14.198698755423539
       },
-      "truthLabel": "Ship 11:10",
-      "tolerance": 0.2,
-      "explanation": "From Skerrow Beacon, go the opposite way (167°) for 4.9 nm."
+      "truthLabel": "Ship 20:30",
+      "tolerance": 0.3,
+      "explanation": "Your latitude was 47°33.4′N. Where that line crosses the bearing from St Brannoc Spire, there was the ship."
     }
   ],
   "solution": [
-    "The mark bears 347° from the ship, so the ship bears 167° from the mark.",
-    "Draw that line from Skerrow Beacon and measure 4.9 nm along it: 47°29.2'N 014°04.2'W."
+    "Latitude = altitude of Polaris = 47°33.4′N.",
+    "Draw an east–west line at 47°33.4′N (use the scale on the chart side).",
+    "St Brannoc Spire bears 035°. Draw the line from the mark on 215°.",
+    "They cross at 47°33.4'N 014°11.9'W."
   ]
 }

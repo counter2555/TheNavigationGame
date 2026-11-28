@@ -1,52 +1,117 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 15,
   "date": "2026-12-12",
   "engine": "0.1.0",
-  "template": "simple-bearings",
+  "template": "simple-stars",
   "seed": 2933600032,
   "difficulty": 3,
   "disciplines": [
-    "bearings"
+    "stars"
   ],
-  "title": "Two bearings in haze",
-  "regionId": "merrow-sound",
-  "briefing": "At 14:00 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
-  "knownPositions": [],
+  "title": "Three-star fix at twilight",
+  "regionId": "ocean-sheet",
+  "briefing": "Evening twilight in mid-ocean: no land, only stars and a sharp horizon. You have worked out three star sights against the assumed position (AP) on the chart. For each star, go from the AP along its azimuth for the intercept distance (the opposite way if it says “away”), then draw a line at right angles. Where the lines meet, there you are.",
+  "knownPositions": [
+    {
+      "label": "AP",
+      "pos": {
+        "lat": 44.9,
+        "lon": -30.95
+      },
+      "kind": "dr"
+    }
+  ],
   "clues": [
     {
-      "kind": "bearing",
-      "time": "14:00",
-      "mark": "Skerrow Beacon",
-      "bearing": 317,
-      "text": "Skerrow Beacon bears 317°.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
+      "kind": "intercept",
+      "time": "19:20",
+      "body": "Vega",
+      "azimuth": 295,
+      "interceptNm": 1.2,
+      "text": "Vega: azimuth 295°, intercept 1.2 nm toward.",
+      "lines": [
+        {
+          "a": {
+            "lat": 44.9,
+            "lon": -30.95
+          },
+          "b": {
+            "lat": 44.90845236523481,
+            "lon": -30.97559151315872
+          }
         },
-        "b": {
-          "lat": 47.48050369043426,
-          "lon": -13.978937372890584
+        {
+          "a": {
+            "lat": 44.98397801415452,
+            "lon": -30.925832150858326
+          },
+          "b": {
+            "lat": 44.83292671631508,
+            "lon": -31.02528553624873
+          }
         }
-      }
+      ]
     },
     {
-      "kind": "bearing",
-      "time": "14:00",
-      "mark": "Gull Haven Water Tower",
-      "bearing": 18,
-      "text": "Gull Haven Water Tower bears 018°.",
-      "line": {
-        "a": {
-          "lat": 47.65,
-          "lon": -13.93
+      "kind": "intercept",
+      "time": "19:20",
+      "body": "Procyon",
+      "azimuth": 50,
+      "interceptNm": 2.2,
+      "text": "Procyon: azimuth 050°, intercept 2.2 nm toward.",
+      "lines": [
+        {
+          "a": {
+            "lat": 44.9,
+            "lon": -30.95
+          },
+          "b": {
+            "lat": 44.923568879021836,
+            "lon": -30.910338168050146
+          }
         },
-        "b": {
-          "lat": 47.4755749287897,
-          "lon": -14.013988943543524
+        {
+          "a": {
+            "lat": 44.85973184209526,
+            "lon": -30.834727758461696
+          },
+          "b": {
+            "lat": 44.98740591594842,
+            "lon": -30.986032642516477
+          }
         }
-      }
+      ]
+    },
+    {
+      "kind": "intercept",
+      "time": "19:20",
+      "body": "Capella",
+      "azimuth": 350,
+      "interceptNm": 3.1,
+      "text": "Capella: azimuth 350°, intercept 3.1 nm toward.",
+      "lines": [
+        {
+          "a": {
+            "lat": 44.9,
+            "lon": -30.95
+          },
+          "b": {
+            "lat": 44.95088173390563,
+            "lon": -30.962671595479776
+          }
+        },
+        {
+          "a": {
+            "lat": 44.96535241537787,
+            "lon": -30.846695634683897
+          },
+          "b": {
+            "lat": 44.93641105243338,
+            "lon": -31.07861831912942
+          }
+        }
+      ]
     }
   ],
   "maxTries": 3,
@@ -65,19 +130,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 14:00?",
+      "prompt": "Where is the ship at 19:20?",
       "truth": {
-        "lat": 47.49947014338104,
-        "lon": -14.003096437733621
+        "lat": 44.955744970496745,
+        "lon": -30.944107015989722
       },
-      "truthLabel": "Ship 14:00",
-      "tolerance": 0.25,
-      "explanation": "Two lines cross at one point, but with no third line there is nothing to check them against."
+      "truthLabel": "Ship 19:20",
+      "tolerance": 0.3,
+      "explanation": "Each star gives a line of position at right angles to its azimuth. Three lines make a small triangle; the ship is inside or close to it."
     }
   ],
   "solution": [
-    "Skerrow Beacon bears 317°. Draw a line from the mark on the opposite bearing, 137°.",
-    "Gull Haven Water Tower bears 018°. Draw a line from the mark on the opposite bearing, 198°.",
-    "The lines meet near 47°29.9'N 014°00.2'W. The ship was 0.08 nm from there."
+    "Vega: from the AP, 1.2 nm towards 295°, then a line 025°/205°.",
+    "Procyon: from the AP, 2.2 nm towards 050°, then a line 140°/320°.",
+    "Capella: from the AP, 3.1 nm towards 350°, then a line 080°/260°.",
+    "The lines meet near 44°57.2'N 030°56.7'W."
   ]
 }

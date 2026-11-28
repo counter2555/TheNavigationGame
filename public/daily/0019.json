@@ -1,36 +1,57 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 19,
   "date": "2026-12-16",
   "engine": "0.1.0",
-  "template": "simple-range",
+  "template": "simple-latitude",
   "seed": 3134931460,
-  "difficulty": 1,
+  "difficulty": 2,
   "disciplines": [
-    "range"
+    "sun",
+    "bearings"
   ],
-  "title": "Bearing and distance",
+  "title": "Noon sight and a bearing",
   "regionId": "merrow-sound",
-  "briefing": "At 14:30 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "briefing": "At local noon the sun stands due south. Then your latitude = 90° − the sun’s altitude + its declination (north is plus). Draw that latitude as an east–west line and cross it with the bearing.",
   "knownPositions": [],
   "clues": [
     {
-      "kind": "range",
-      "time": "14:30",
-      "mark": "Skerrow Beacon",
-      "bearing": 317,
-      "distanceNm": 2,
-      "text": "Skerrow Beacon bears 317°, 2.0 nm away.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
-        },
-        "b": {
-          "lat": 47.54162154327936,
-          "lon": -14.063315951655596
+      "kind": "noon-sun",
+      "time": "12:19",
+      "altitude": 19.015,
+      "declination": -23.361666666666668,
+      "text": "Noon sight: the sun was due south at an altitude of 19°00.9′. Its declination today is S 23°21.7′.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.623333333333335,
+            "lon": -14.3
+          },
+          "b": {
+            "lat": 47.623333333333335,
+            "lon": -13.8
+          }
         }
-      }
+      ]
+    },
+    {
+      "kind": "bearing",
+      "time": "12:19",
+      "mark": "Gull Haven Water Tower",
+      "bearing": 52,
+      "text": "Gull Haven Water Tower bears 052°.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.65,
+            "lon": -13.93
+          },
+          "b": {
+            "lat": 47.60518666051252,
+            "lon": -14.015108312167001
+          }
+        }
+      ]
     }
   ],
   "maxTries": 3,
@@ -49,18 +70,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 14:30?",
+      "prompt": "Where is the ship at 12:19?",
       "truth": {
-        "lat": 47.54162154327936,
-        "lon": -14.063315951655596
+        "lat": 47.620508504577444,
+        "lon": -13.985804341337644
       },
-      "truthLabel": "Ship 14:30",
-      "tolerance": 0.2,
-      "explanation": "From Skerrow Beacon, go the opposite way (137°) for 2.0 nm."
+      "truthLabel": "Ship 12:19",
+      "tolerance": 0.45,
+      "explanation": "Your latitude was 47°37.4′N. Where that line crosses the bearing from Gull Haven Water Tower, there was the ship."
     }
   ],
   "solution": [
-    "The mark bears 317° from the ship, so the ship bears 137° from the mark.",
-    "Draw that line from Skerrow Beacon and measure 2.0 nm along it: 47°32.5'N 014°03.8'W."
+    "Latitude = 90° − 19°00.9′ − 23°21.7′ (south declination is subtracted) = 47°37.4′N.",
+    "Draw an east–west line at 47°37.4′N (use the scale on the chart side).",
+    "Gull Haven Water Tower bears 052°. Draw the line from the mark on 232°.",
+    "They cross at 47°37.4'N 013°58.8'W."
   ]
 }

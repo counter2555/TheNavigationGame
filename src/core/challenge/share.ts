@@ -8,6 +8,8 @@ export const DISCIPLINE_LABEL: Record<Discipline, string> = {
   bearings: '🔭 Bearings',
   'distance-off': '📐 Distance off',
   range: '📡 Bearing & distance',
+  sun: '☀️ Sun',
+  stars: '⭐ Stars',
 };
 
 export interface ShareInput {
@@ -17,6 +19,8 @@ export interface ShareInput {
   >;
   results: readonly TaskResult[];
   streak: number;
+  /** Number of Draw hints used; shown as 💡 so friends can see who had help. */
+  hints?: number;
   url: string;
 }
 
@@ -24,7 +28,7 @@ export interface ShareInput {
  * The spoiler-free result card: plain text with a few emoji, so it works in every messenger.
  * It never contains positions or answers.
  */
-export function buildShareText({ challenge, results, streak, url }: ShareInput): string {
+export function buildShareText({ challenge, results, streak, url, hints = 0 }: ShareInput): string {
   const weekday = weekdayOf(parseIsoDate(challenge.date));
   const anchors = '⚓'.repeat(challenge.difficulty);
   const squares = results.map((r) => RATING_EMOJI[r.rating]).join('');
@@ -33,7 +37,7 @@ export function buildShareText({ challenge, results, streak, url }: ShareInput):
   const lines = [
     `🧭 Daily Fix #${String(challenge.id)} · ${weekday} ${anchors}`,
     challenge.disciplines.map((d) => DISCIPLINE_LABEL[d]).join(' · '),
-    `${squares}${headline}`,
+    `${squares}${headline}${hints > 0 ? ` · 💡${String(hints)}` : ''}`,
   ];
   // Kit restrictions and conditions only appear when there are any.
   const extras = [

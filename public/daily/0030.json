@@ -1,95 +1,56 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 30,
   "date": "2026-12-27",
   "engine": "0.1.0",
-  "template": "simple-dr",
+  "template": "simple-bearings",
   "seed": 1205211085,
   "difficulty": 3,
   "disciplines": [
-    "dr"
+    "bearings"
   ],
-  "title": "4 legs from a known start",
+  "title": "Two bearings in haze",
   "regionId": "merrow-sound",
-  "briefing": "At 08:40 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
-  "knownPositions": [
-    {
-      "label": "Start 08:40",
-      "pos": {
-        "lat": 47.4925202466431,
-        "lon": -14.092286707204767
-      },
-      "kind": "fix"
-    }
-  ],
+  "briefing": "At 16:30 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
+  "knownPositions": [],
   "clues": [
     {
-      "kind": "leg",
-      "time": "08:40",
-      "course": 205,
-      "distanceNm": 4,
-      "text": "08:40 Sailed 205° for 4.0 nm.",
-      "line": {
-        "a": {
-          "lat": 47.4925202466431,
-          "lon": -14.092286707204767
-        },
-        "b": {
-          "lat": 47.43209972750733,
-          "lon": -14.13396041643145
+      "kind": "bearing",
+      "time": "16:30",
+      "mark": "Merrow Head Lt",
+      "bearing": 301,
+      "text": "Merrow Head Lt bears 301°.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.678,
+            "lon": -14.15
+          },
+          "b": {
+            "lat": 47.58592889680008,
+            "lon": -13.922615658795195
+          }
         }
-      }
+      ]
     },
     {
-      "kind": "leg",
-      "time": "09:20",
-      "course": 95,
-      "distanceNm": 1.5,
-      "text": "09:20 Sailed 095° for 1.5 nm.",
-      "line": {
-        "a": {
-          "lat": 47.43209972750733,
-          "lon": -14.13396041643145
-        },
-        "b": {
-          "lat": 47.42992083393863,
-          "lon": -14.097144900021988
+      "kind": "bearing",
+      "time": "16:30",
+      "mark": "Gull Haven Water Tower",
+      "bearing": 16,
+      "text": "Gull Haven Water Tower bears 016°.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.65,
+            "lon": -13.93
+          },
+          "b": {
+            "lat": 47.57619530365457,
+            "lon": -13.961393127888925
+          }
         }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "09:35",
-      "course": 310,
-      "distanceNm": 3,
-      "text": "09:35 Sailed 310° for 3.0 nm.",
-      "line": {
-        "a": {
-          "lat": 47.42992083393863,
-          "lon": -14.097144900021988
-        },
-        "b": {
-          "lat": 47.462060214422955,
-          "lon": -14.153781125421034
-        }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "10:05",
-      "course": 240,
-      "distanceNm": 3.5,
-      "text": "10:05 Sailed 240° for 3.5 nm.",
-      "line": {
-        "a": {
-          "lat": 47.462060214422955,
-          "lon": -14.153781125421034
-        },
-        "b": {
-          "lat": 47.43289354775629,
-          "lon": -14.22848274626378
-        }
-      }
+      ]
     }
   ],
   "maxTries": 3,
@@ -108,21 +69,19 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 10:40?",
+      "prompt": "Where is the ship at 16:30?",
       "truth": {
-        "lat": 47.43289354775629,
-        "lon": -14.22848274626378
+        "lat": 47.60056285674218,
+        "lon": -13.952843299671077
       },
-      "truthLabel": "Ship 10:40",
-      "tolerance": 0.3,
-      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
+      "truthLabel": "Ship 16:30",
+      "tolerance": 0.25,
+      "explanation": "Two lines cross at one point, but with no third line there is nothing to check them against."
     }
   ],
   "solution": [
-    "Leg 1: Sailed 205° for 4.0 nm.",
-    "Leg 2: Sailed 095° for 1.5 nm.",
-    "Leg 3: Sailed 310° for 3.0 nm.",
-    "Leg 4: Sailed 240° for 3.5 nm.",
-    "The ship is at 47°26.0'N 014°13.7'W."
+    "Merrow Head Lt bears 301°. Draw a line from the mark on the opposite bearing, 121°.",
+    "Gull Haven Water Tower bears 016°. Draw a line from the mark on the opposite bearing, 196°.",
+    "The lines meet near 47°35.9'N 013°57.1'W. The ship was 0.16 nm from there."
   ]
 }

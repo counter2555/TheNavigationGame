@@ -24,6 +24,8 @@ export interface TemplateContext {
 export interface ChallengeTemplate {
   id: string;
   needs: Capability[];
+  /** Chart the template plays on. Defaults to Merrow Sound. */
+  region?: Region;
   /** Build the puzzle. `attempt` lets the generator retry with fresh random choices. */
   generate(ctx: TemplateContext, attempt: number): Challenge | null;
   /** Solve the puzzle using only what the player can see. Used to validate every puzzle. */

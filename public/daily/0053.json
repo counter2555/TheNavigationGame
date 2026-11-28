@@ -1,5 +1,5 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 53,
   "date": "2027-01-19",
   "engine": "0.1.0",
@@ -20,16 +20,18 @@
       "mark": "Merrow Head Lt",
       "bearing": 323,
       "text": "Merrow Head Lt bears 323°.",
-      "line": {
-        "a": {
-          "lat": 47.678,
-          "lon": -14.15
-        },
-        "b": {
-          "lat": 47.63579934253957,
-          "lon": -14.102788069641747
+      "lines": [
+        {
+          "a": {
+            "lat": 47.678,
+            "lon": -14.15
+          },
+          "b": {
+            "lat": 47.63579934253957,
+            "lon": -14.102788069641747
+          }
         }
-      }
+      ]
     },
     {
       "kind": "bearing",
@@ -37,16 +39,18 @@
       "mark": "St Brannoc Spire",
       "bearing": 52,
       "text": "St Brannoc Spire bears 052°.",
-      "line": {
-        "a": {
-          "lat": 47.69,
-          "lon": -14.06
-        },
-        "b": {
-          "lat": 47.64054552332469,
-          "lon": -14.153990416703095
+      "lines": [
+        {
+          "a": {
+            "lat": 47.69,
+            "lon": -14.06
+          },
+          "b": {
+            "lat": 47.64054552332469,
+            "lon": -14.153990416703095
+          }
         }
-      }
+      ]
     },
     {
       "kind": "bearing",
@@ -54,16 +58,18 @@
       "mark": "Gull Haven Water Tower",
       "bearing": 93,
       "text": "Gull Haven Water Tower bears 093°.",
-      "line": {
-        "a": {
-          "lat": 47.65,
-          "lon": -13.93
-        },
-        "b": {
-          "lat": 47.6581816837187,
-          "lon": -14.161761700178715
+      "lines": [
+        {
+          "a": {
+            "lat": 47.65,
+            "lon": -13.93
+          },
+          "b": {
+            "lat": 47.6581816837187,
+            "lon": -14.161761700178715
+          }
         }
-      }
+      ]
     }
   ],
   "maxTries": 3,

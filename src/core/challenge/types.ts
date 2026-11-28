@@ -1,7 +1,7 @@
 import type { LatLon } from '../geo';
 
 /** Version of the puzzle file format. Bump when the shape changes. */
-export const CHALLENGE_FORMAT = 2;
+export const CHALLENGE_FORMAT = 3;
 
 /** Plotting tools that can be in or out of today's kit. */
 export type KitItem = 'plotter' | 'protractor' | 'scale-rule' | 'dividers';
@@ -9,7 +9,7 @@ export type KitItem = 'plotter' | 'protractor' | 'scale-rule' | 'dividers';
 /** What a challenge needs the player to be able to do. */
 export type Capability = 'draw-bearing' | 'measure-distance';
 
-export type Discipline = 'dr' | 'bearings' | 'distance-off' | 'range';
+export type Discipline = 'dr' | 'bearings' | 'distance-off' | 'range' | 'sun' | 'stars';
 
 export type Difficulty = 1 | 2 | 3 | 4;
 
@@ -71,10 +71,17 @@ export interface ObservationRow {
   side?: 'port' | 'starboard';
 }
 
-/** A straight pencil line the "Draw" button puts on the chart for the player. */
+/** A straight pencil line the "Draw" hint puts on the chart for the player. */
 export interface HelperLine {
   a: LatLon;
   b: LatLon;
+}
+
+interface ClueBase {
+  time: string;
+  text: string;
+  /** What the Draw hint puts on the chart. */
+  lines: HelperLine[];
 }
 
 /**
@@ -82,24 +89,15 @@ export interface HelperLine {
  * let the reference solver use exactly what the player sees.
  */
 export type Clue =
-  | {
-      kind: 'leg';
-      time: string;
-      course: number;
-      distanceNm: number;
-      text: string;
-      line: HelperLine;
-    }
-  | { kind: 'bearing'; time: string; mark: string; bearing: number; text: string; line: HelperLine }
-  | {
-      kind: 'range';
-      time: string;
-      mark: string;
-      bearing: number;
-      distanceNm: number;
-      text: string;
-      line: HelperLine;
-    };
+  | (ClueBase & { kind: 'leg'; course: number; distanceNm: number })
+  | (ClueBase & { kind: 'bearing'; mark: string; bearing: number })
+  | (ClueBase & { kind: 'range'; mark: string; bearing: number; distanceNm: number })
+  /** Noon sun: latitude = 90° − altitude + declination. */
+  | (ClueBase & { kind: 'noon-sun'; altitude: number; declination: number })
+  /** Polaris: latitude = altitude (already corrected). */
+  | (ClueBase & { kind: 'polaris'; altitude: number })
+  /** Intercept method: from the AP, go the intercept toward (+) or away (−) along the azimuth. */
+  | (ClueBase & { kind: 'intercept'; body: string; azimuth: number; interceptNm: number });
 
 export interface KnownPosition {
   label: string;

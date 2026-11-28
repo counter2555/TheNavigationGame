@@ -61,10 +61,12 @@ Feedback on the first version: several tasks per day, compass conversions and a 
 - **One question per day:** "Where is the ship at 10:20?" The answer is a tap on the chart.
 - **Three tries.** After a miss the game shows how far off the mark was and in which direction the ship lies (⬆️ ↗️ ➡️ …).
 - **Everything in degrees true.** No variation, no deviation card, no compass courses.
-- **Clues in plain language** ("Skerrow Beacon bears 172°", "Sailed 215° for 4.0 nm"), each with a **✏️ Draw** button that puts the line on the chart. Players who want the craft can draw the lines themselves with the pencil.
+- **Clues in plain language** ("Skerrow Beacon bears 172°", "Sailed 215° for 4.0 nm", "Polaris stood 47°33.2′ above the horizon").
+- **Players draw the lines themselves** with the pencil, which snaps to marks, line ends and whole degrees and shows direction and distance. Drawing the clue is the skill.
+- **💡 Draw is a hint, not a shortcut.** It unlocks after the first try, puts one clue on the chart, costs 10 points and shows in the share card (e.g. 🟧🟩 0.6 nm · 💡3), so friends can see who had help. There is no tutorial day: every day starts unaided.
 - **Full kit every day.** The pencil always shows angle and distance.
-- **Three simple templates:** dead reckoning from a known start (2–4 legs), cross bearings (3 marks, or 2 in haze) and bearing plus distance (radar).
-- **Share card:** one square per try plus the final distance, e.g. 🟧🟩 0.4 nm.
+- **Five simple templates across the week:** dead reckoning from a known start (Mon: 2 legs, Fri: 3 legs), cross bearings (Tue: 3 marks, Sun: 2 marks in haze), latitude by noon sun or Polaris crossed with a bearing (Wed), bearing and distance by radar (Thu) and a three-star fix with the intercept method on an ocean plotting sheet (Sat). Celestial clues are pre-reduced (corrected altitudes, intercepts and azimuths), so the player works with simple formulas and lines rather than almanac tables.
+- **Share card:** one square per try plus the final distance and any hints, e.g. 🟧🟩 0.4 nm · 💡1.
 
 The richer design in the rest of this section (several tasks, magnetic and compass bearings, kit restrictions, celestial work) remains the plan for **harder days and a later "pro" mode**. The classic templates already exist in the code and are kept working by tests.
 

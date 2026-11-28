@@ -8,6 +8,7 @@ import { bearingFix } from './templates/bearingFix';
 import type { ChallengeTemplate } from './templates/common';
 import { distanceOff } from './templates/distanceOff';
 import { drLog } from './templates/drLog';
+import { simpleLatitude, simpleStars } from './templates/celestial';
 import { simpleBearings, simpleDr, simpleRange } from './templates/simple';
 import type { Challenge, Difficulty } from './types';
 
@@ -15,6 +16,8 @@ export const TEMPLATES: Record<string, ChallengeTemplate> = {
   [simpleDr.id]: simpleDr,
   [simpleBearings.id]: simpleBearings,
   [simpleRange.id]: simpleRange,
+  [simpleLatitude.id]: simpleLatitude,
+  [simpleStars.id]: simpleStars,
   // Classic templates with compass conversion and several tasks, kept for a later "pro" mode.
   [drLog.id]: drLog,
   [bearingFix.id]: bearingFix,
@@ -25,11 +28,11 @@ export const TEMPLATES: Record<string, ChallengeTemplate> = {
 export const WEEKLY_SCHEDULE: Record<Weekday, { template: string; difficulty: Difficulty }> = {
   Mon: { template: simpleDr.id, difficulty: 1 },
   Tue: { template: simpleBearings.id, difficulty: 1 },
-  Wed: { template: simpleRange.id, difficulty: 1 },
-  Thu: { template: simpleDr.id, difficulty: 2 },
-  Fri: { template: simpleBearings.id, difficulty: 2 },
-  Sat: { template: simpleBearings.id, difficulty: 3 },
-  Sun: { template: simpleDr.id, difficulty: 3 },
+  Wed: { template: simpleLatitude.id, difficulty: 2 },
+  Thu: { template: simpleRange.id, difficulty: 1 },
+  Fri: { template: simpleDr.id, difficulty: 2 },
+  Sat: { template: simpleStars.id, difficulty: 3 },
+  Sun: { template: simpleBearings.id, difficulty: 3 },
 };
 
 const MAX_ATTEMPTS = 500;
@@ -47,7 +50,13 @@ export function generateDaily(n: number): Challenge {
   const template = TEMPLATES[templateId];
   if (!template) throw new Error(`Unknown template ${templateId}`);
   const seed = hashString(`daily|${String(n)}`);
-  const ctx = { id: n, date: isoDate(date), seed, difficulty, region: merrowSoundRegion };
+  const ctx = {
+    id: n,
+    date: isoDate(date),
+    seed,
+    difficulty,
+    region: template.region ?? merrowSoundRegion,
+  };
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const challenge = template.generate(ctx, attempt);
     if (challenge && validateChallenge(challenge).length === 0) return challenge;

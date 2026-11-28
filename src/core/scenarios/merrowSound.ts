@@ -1,4 +1,5 @@
 import type { Region, Scenario } from '../scenario';
+import { plottingSheetRegion } from './plottingSheet';
 
 /**
  * A fictional sound. Coordinates are in the open Atlantic so the geography is clearly invented.
@@ -98,7 +99,10 @@ export const merrowSound: Scenario = {
   },
 };
 
-export const REGIONS: Record<string, Region> = { [merrowSoundRegion.id]: merrowSoundRegion };
+export const REGIONS: Record<string, Region> = {
+  [merrowSoundRegion.id]: merrowSoundRegion,
+  [plottingSheetRegion.id]: plottingSheetRegion,
+};
 
 /** Fairway off Gull Haven, used as a destination by daily templates. */
 export const GULL_HAVEN_FAIRWAY = {

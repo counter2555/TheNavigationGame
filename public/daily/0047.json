@@ -1,36 +1,56 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 47,
   "date": "2027-01-13",
   "engine": "0.1.0",
-  "template": "simple-range",
+  "template": "simple-latitude",
   "seed": 2966316627,
-  "difficulty": 1,
+  "difficulty": 2,
   "disciplines": [
-    "range"
+    "stars",
+    "bearings"
   ],
-  "title": "Bearing and distance",
+  "title": "Polaris and a bearing",
   "regionId": "merrow-sound",
-  "briefing": "At 14:00 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "briefing": "Polaris stands almost exactly above the North Pole, so its altitude is your latitude. Draw that latitude as an east–west line and cross it with the bearing.",
   "knownPositions": [],
   "clues": [
     {
-      "kind": "range",
-      "time": "14:00",
-      "mark": "Skerrow Beacon",
-      "bearing": 127,
-      "distanceNm": 3.5,
-      "text": "Skerrow Beacon bears 127°, 3.5 nm away.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
-        },
-        "b": {
-          "lat": 47.60110587635053,
-          "lon": -14.166067581387779
+      "kind": "polaris",
+      "time": "18:30",
+      "altitude": 47.61666666666667,
+      "text": "Polaris, the Pole Star, stood 47°37.0′ above the horizon (already corrected).",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.61666666666667,
+            "lon": -14.3
+          },
+          "b": {
+            "lat": 47.61666666666667,
+            "lon": -13.8
+          }
         }
-      }
+      ]
+    },
+    {
+      "kind": "bearing",
+      "time": "18:30",
+      "mark": "Skerrow Beacon",
+      "bearing": 124,
+      "text": "Skerrow Beacon bears 124°.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.566,
+            "lon": -14.097
+          },
+          "b": {
+            "lat": 47.62738772039974,
+            "lon": -14.231962153395102
+          }
+        }
+      ]
     }
   ],
   "maxTries": 3,
@@ -49,18 +69,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 14:00?",
+      "prompt": "Where is the ship at 18:30?",
       "truth": {
-        "lat": 47.60110587635053,
-        "lon": -14.166067581387779
+        "lat": 47.61293141373899,
+        "lon": -14.201685891789385
       },
-      "truthLabel": "Ship 14:00",
-      "tolerance": 0.2,
-      "explanation": "From Skerrow Beacon, go the opposite way (307°) for 3.5 nm."
+      "truthLabel": "Ship 18:30",
+      "tolerance": 0.55,
+      "explanation": "Your latitude was 47°37.0′N. Where that line crosses the bearing from Skerrow Beacon, there was the ship."
     }
   ],
   "solution": [
-    "The mark bears 127° from the ship, so the ship bears 307° from the mark.",
-    "Draw that line from Skerrow Beacon and measure 3.5 nm along it: 47°36.1'N 014°10.0'W."
+    "Latitude = altitude of Polaris = 47°37.0′N.",
+    "Draw an east–west line at 47°37.0′N (use the scale on the chart side).",
+    "Skerrow Beacon bears 124°. Draw the line from the mark on 304°.",
+    "They cross at 47°37.0'N 014°12.5'W."
   ]
 }

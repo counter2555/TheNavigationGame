@@ -25,13 +25,13 @@ import {
 } from './common';
 
 /**
- * Simple dailies: one question ("Where is the ship?"), three tries, everything in degrees
- * true, and every clue can be drawn on the chart with one tap.
+ * Simple dailies: one question ("Where is the ship?"), three tries and everything in degrees
+ * true. Players draw the clues themselves; the Draw hint can do it for them at a cost.
  */
 
-const MAX_TRIES = 3;
+export const MAX_TRIES = 3;
 
-interface SimpleParts {
+export interface SimpleParts {
   template: string;
   title: string;
   disciplines: Discipline[];
@@ -45,7 +45,7 @@ interface SimpleParts {
   solution: string[];
 }
 
-function build(ctx: TemplateContext, p: SimpleParts): Challenge {
+export function build(ctx: TemplateContext, p: SimpleParts): Challenge {
   return {
     format: CHALLENGE_FORMAT,
     id: ctx.id,
@@ -83,7 +83,7 @@ function build(ctx: TemplateContext, p: SimpleParts): Challenge {
 }
 
 /** A line through the mark, long enough to pass the ship. */
-function bearingLine(mark: LatLon, bearingToMark: number, shipDistance: number): HelperLine {
+export function bearingLine(mark: LatLon, bearingToMark: number, shipDistance: number): HelperLine {
   return { a: mark, b: rhumbDestination(mark, bearingToMark + 180, shipDistance + 1.5) };
 }
 
@@ -115,7 +115,7 @@ export const simpleDr: ChallengeTemplate = {
         course,
         distanceNm,
         text: `${clock(t)} Sailed ${formatBearing(course)} for ${distanceNm.toFixed(1)} nm.`,
-        line: { a: pos, b: next },
+        lines: [{ a: pos, b: next }],
       });
       t += Math.round((distanceNm / 6) * 60);
       pos = next;
@@ -155,7 +155,7 @@ export const simpleDr: ChallengeTemplate = {
 
 // --- Cross bearings -------------------------------------------------------------------------
 
-function minCut(bearings: number[]): number {
+export function minCut(bearings: number[]): number {
   let min = 180;
   bearings.forEach((a, i) => {
     bearings.slice(i + 1).forEach((b) => {
@@ -166,7 +166,7 @@ function minCut(bearings: number[]): number {
   return min;
 }
 
-function combinations<T>(items: readonly T[], k: number): T[][] {
+export function combinations<T>(items: readonly T[], k: number): T[][] {
   if (k === 0) return [[]];
   return items.flatMap((item, i) =>
     combinations(items.slice(i + 1), k - 1).map((rest) => [item, ...rest]),
@@ -205,7 +205,7 @@ export const simpleBearings: ChallengeTemplate = {
         mark: m.name,
         bearing,
         text: `${m.name} bears ${formatBearing(bearing)}.`,
-        line: bearingLine(m.pos, bearing, rhumbDistanceNm(truth, m.pos)),
+        lines: [bearingLine(m.pos, bearing, rhumbDistanceNm(truth, m.pos))],
       };
     });
     const expert = leastSquaresFix(
@@ -277,7 +277,7 @@ export const simpleRange: ChallengeTemplate = {
           bearing,
           distanceNm,
           text: `${mark.name} bears ${formatBearing(bearing)}, ${distanceNm.toFixed(1)} nm away.`,
-          line: { a: mark.pos, b: truth },
+          lines: [{ a: mark.pos, b: truth }],
         },
       ],
       knownPositions: [],

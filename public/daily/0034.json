@@ -1,78 +1,38 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 34,
   "date": "2026-12-31",
   "engine": "0.1.0",
-  "template": "simple-dr",
+  "template": "simple-range",
   "seed": 1138100609,
-  "difficulty": 2,
+  "difficulty": 1,
   "disciplines": [
-    "dr"
+    "range"
   ],
-  "title": "3 legs from a known start",
+  "title": "Bearing and distance",
   "regionId": "merrow-sound",
-  "briefing": "At 08:00 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
-  "knownPositions": [
-    {
-      "label": "Start 08:00",
-      "pos": {
-        "lat": 47.420400433230675,
-        "lon": -13.93339764729608
-      },
-      "kind": "fix"
-    }
-  ],
+  "briefing": "At 14:10 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "knownPositions": [],
   "clues": [
     {
-      "kind": "leg",
-      "time": "08:00",
-      "course": 60,
-      "distanceNm": 4,
-      "text": "08:00 Sailed 060° for 4.0 nm.",
-      "line": {
-        "a": {
-          "lat": 47.420400433230675,
-          "lon": -13.93339764729608
-        },
-        "b": {
-          "lat": 47.453733766564014,
-          "lon": -13.848041256840133
+      "kind": "range",
+      "time": "14:10",
+      "mark": "St Brannoc Spire",
+      "bearing": 47,
+      "distanceNm": 3.2,
+      "text": "St Brannoc Spire bears 047°, 3.2 nm away.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.69,
+            "lon": -14.06
+          },
+          "b": {
+            "lat": 47.65362675413,
+            "lon": -14.117925313656087
+          }
         }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "08:40",
-      "course": 5,
-      "distanceNm": 1.5,
-      "text": "08:40 Sailed 005° for 1.5 nm.",
-      "line": {
-        "a": {
-          "lat": 47.453733766564014,
-          "lon": -13.848041256840133
-        },
-        "b": {
-          "lat": 47.478638634016306,
-          "lon": -13.844818161581884
-        }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "08:55",
-      "course": 160,
-      "distanceNm": 3,
-      "text": "08:55 Sailed 160° for 3.0 nm.",
-      "line": {
-        "a": {
-          "lat": 47.478638634016306,
-          "lon": -13.844818161581884
-        },
-        "b": {
-          "lat": 47.43165400297701,
-          "lon": -13.81952706576871
-        }
-      }
+      ]
     }
   ],
   "maxTries": 3,
@@ -91,20 +51,18 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 09:25?",
+      "prompt": "Where is the ship at 14:10?",
       "truth": {
-        "lat": 47.43165400297701,
-        "lon": -13.81952706576871
+        "lat": 47.65362675413,
+        "lon": -14.117925313656087
       },
-      "truthLabel": "Ship 09:25",
-      "tolerance": 0.3,
-      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
+      "truthLabel": "Ship 14:10",
+      "tolerance": 0.2,
+      "explanation": "From St Brannoc Spire, go the opposite way (227°) for 3.2 nm."
     }
   ],
   "solution": [
-    "Leg 1: Sailed 060° for 4.0 nm.",
-    "Leg 2: Sailed 005° for 1.5 nm.",
-    "Leg 3: Sailed 160° for 3.0 nm.",
-    "The ship is at 47°25.9'N 013°49.2'W."
+    "The mark bears 047° from the ship, so the ship bears 227° from the mark.",
+    "Draw that line from St Brannoc Spire and measure 3.2 nm along it: 47°39.2'N 014°07.1'W."
   ]
 }

@@ -91,6 +91,8 @@
       ...chartMarks.map((m) => m.pos),
       ...pins.map((p) => p.pos),
       ...marks.map((m) => m.pos),
+      // Line ends, so a leg or an intercept can be continued exactly where the last one ended.
+      ...lines.flatMap((l) => [l.a, l.b]),
     ];
     for (const c of candidates) {
       const q = xy(c);
@@ -149,7 +151,9 @@
     const pos = (e.shiftKey ? null : snapToMark(pt)) ?? proj.fromXY(pt);
     if (tool === 'line' || tool === 'dividers') drag = { kind: tool, a: pos, b: pos };
     else if (tool === 'dr') onaddmark(pos);
-    else if (tool === 'point') onpoint(pos);
+    // Answers and fixes go exactly where the player taps: snapping would pull them onto a
+    // nearby line end or mark and quietly change the answer.
+    else if (tool === 'point') onpoint(proj.fromXY(pt));
   }
 
   function onpointermove(e: PointerEvent) {

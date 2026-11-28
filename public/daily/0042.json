@@ -1,69 +1,84 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 42,
   "date": "2027-01-08",
   "engine": "0.1.0",
-  "template": "simple-bearings",
+  "template": "simple-dr",
   "seed": 3016649484,
   "difficulty": 2,
   "disciplines": [
-    "bearings"
+    "dr"
   ],
-  "title": "Three bearings",
+  "title": "3 legs from a known start",
   "regionId": "merrow-sound",
-  "briefing": "At 12:20 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
-  "knownPositions": [],
+  "briefing": "At 08:00 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
+  "knownPositions": [
+    {
+      "label": "Start 08:00",
+      "pos": {
+        "lat": 47.6563532434986,
+        "lon": -14.192465887474828
+      },
+      "kind": "fix"
+    }
+  ],
   "clues": [
     {
-      "kind": "bearing",
-      "time": "12:20",
-      "mark": "Merrow Head Lt",
-      "bearing": 307,
-      "text": "Merrow Head Lt bears 307°.",
-      "line": {
-        "a": {
-          "lat": 47.678,
-          "lon": -14.15
-        },
-        "b": {
-          "lat": 47.60699525069375,
-          "lon": -14.01014711699574
+      "kind": "leg",
+      "time": "08:00",
+      "course": 115,
+      "distanceNm": 4,
+      "text": "08:00 Sailed 115° for 4.0 nm.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.6563532434986,
+            "lon": -14.192465887474828
+          },
+          "b": {
+            "lat": 47.62817869271588,
+            "lon": -14.102788926880152
+          }
         }
-      }
+      ]
     },
     {
-      "kind": "bearing",
-      "time": "12:20",
-      "mark": "Skerrow Beacon",
-      "bearing": 214,
-      "text": "Skerrow Beacon bears 214°.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
-        },
-        "b": {
-          "lat": 47.642763142372026,
-          "lon": -14.020206940655612
+      "kind": "leg",
+      "time": "08:40",
+      "course": 260,
+      "distanceNm": 3.5,
+      "text": "08:40 Sailed 260° for 3.5 nm.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.62817869271588,
+            "lon": -14.102788926880152
+          },
+          "b": {
+            "lat": 47.61804921568531,
+            "lon": -14.188021481302428
+          }
         }
-      }
+      ]
     },
     {
-      "kind": "bearing",
-      "time": "12:20",
-      "mark": "St Brannoc Spire",
-      "bearing": 348,
-      "text": "St Brannoc Spire bears 348°.",
-      "line": {
-        "a": {
-          "lat": 47.69,
-          "lon": -14.06
-        },
-        "b": {
-          "lat": 47.597453166496166,
-          "lon": -14.030802558502103
+      "kind": "leg",
+      "time": "09:15",
+      "course": 45,
+      "distanceNm": 4,
+      "text": "09:15 Sailed 045° for 4.0 nm.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.61804921568531,
+            "lon": -14.188021481302428
+          },
+          "b": {
+            "lat": 47.66518966776441,
+            "lon": -14.118055839366576
+          }
         }
-      }
+      ]
     }
   ],
   "maxTries": 3,
@@ -82,20 +97,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 12:20?",
+      "prompt": "Where is the ship at 09:55?",
       "truth": {
-        "lat": 47.6216787751182,
-        "lon": -14.040172238438391
+        "lat": 47.66518966776441,
+        "lon": -14.118055839366576
       },
-      "truthLabel": "Ship 12:20",
-      "tolerance": 0.25,
-      "explanation": "Three lines never meet exactly: compass bearings are only good to about a degree. The ship is inside or close to the small triangle."
+      "truthLabel": "Ship 09:55",
+      "tolerance": 0.3,
+      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
     }
   ],
   "solution": [
-    "Merrow Head Lt bears 307°. Draw a line from the mark on the opposite bearing, 127°.",
-    "Skerrow Beacon bears 214°. Draw a line from the mark on the opposite bearing, 034°.",
-    "St Brannoc Spire bears 348°. Draw a line from the mark on the opposite bearing, 168°.",
-    "The lines meet near 47°37.4'N 014°02.4'W. The ship was 0.06 nm from there."
+    "Leg 1: Sailed 115° for 4.0 nm.",
+    "Leg 2: Sailed 260° for 3.5 nm.",
+    "Leg 3: Sailed 045° for 4.0 nm.",
+    "The ship is at 47°39.9'N 014°07.1'W."
   ]
 }

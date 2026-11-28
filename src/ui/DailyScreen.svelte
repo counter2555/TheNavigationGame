@@ -8,7 +8,13 @@
     type TaskResult,
   } from '../core/challenge/scoring';
   import { DISCIPLINE_LABEL, buildShareText } from '../core/challenge/share';
-  import { directionHint, isFinished, isSolved, triesScore } from '../core/challenge/tries';
+  import {
+    HINT_COST,
+    dailyScore,
+    directionHint,
+    isFinished,
+    isSolved,
+  } from '../core/challenge/tries';
   import type { Challenge } from '../core/challenge/types';
   import { parseIsoDate, puzzleFileName, weekdayOf } from '../core/daily';
   import type { LatLon } from '../core/geo';
@@ -49,15 +55,19 @@
   let stats: Stats = $state(loadStats(0));
   let shareStatus: string | null = $state(null);
 
-  let tool: Tool = $state('point');
+  let tool: Tool = $state('line');
   let lines: PencilLine[] = $state([]);
-  /** Clues already drawn with the Draw button (by index). */
-  let drawn: number[] = $state([]);
+  /** Clues drawn with the Draw hint (by index). They cost points and show in the share card. */
+  let hinted: number[] = $state([]);
   let nextId = 1;
 
   const TOOLS = [
-    { ...TOOL_INFO.point, label: '📍 Answer', hint: 'Tap the chart where you think the ship is.' },
     { ...TOOL_INFO.line, label: '✏️ Pencil' },
+    {
+      ...TOOL_INFO.point,
+      label: '📍 Mark ship',
+      hint: 'Tap the chart where you think the ship is.',
+    },
     { ...TOOL_INFO.pan, label: '✋ Move' },
     { ...TOOL_INFO.erase, label: '🧽 Eraser' },
   ];
@@ -69,7 +79,7 @@
     tries = [];
     pendingPos = null;
     lines = [];
-    drawn = [];
+    hinted = [];
     stats = loadStats(today);
     fetch(`${import.meta.env.BASE_URL}daily/${puzzleFileName(num)}`)
       .then((r) => {
@@ -79,7 +89,11 @@
       .then((c) => {
         challenge = c;
         const saved = practice ? null : loadProgress(num);
-        if (saved) tries = saved.results;
+        if (saved) {
+          tries = saved.results;
+          hinted = saved.hints ?? [];
+          for (const i of hinted) addClueLines(i);
+        }
       })
       .catch((err: unknown) => {
         loadError = err instanceof Error ? err.message : String(err);
@@ -93,7 +107,9 @@
   const solved = $derived(isSolved(tries));
   const lastTry = $derived(tries.at(-1));
   const weekday = $derived(challenge ? weekdayOf(parseIsoDate(challenge.date)) : '');
-  const score = $derived(triesScore(tries));
+  const score = $derived(dailyScore(tries, hinted.length));
+  /** Hints unlock after the first try, so everyone starts by drawing the lines themselves. */
+  const hintsUnlocked = $derived(tries.length >= 1 || done);
 
   const chartMarks: ChartMark[] = $derived(
     challenge?.knownPositions.map((k) => ({ pos: k.pos, label: k.label, kind: k.kind })) ?? [],
@@ -137,11 +153,17 @@
     return directionHint(lastTry.answer.pos, task.truth);
   });
 
-  function drawClue(i: number) {
-    const clue = challenge?.clues[i];
-    if (!clue || drawn.includes(i)) return;
-    lines.push({ id: nextId++, a: clue.line.a, b: clue.line.b });
-    drawn = [...drawn, i];
+  function addClueLines(i: number) {
+    for (const l of challenge?.clues[i]?.lines ?? []) lines.push({ id: nextId++, a: l.a, b: l.b });
+  }
+
+  /** The Draw hint. Free once the puzzle is over (to study the solution). */
+  function useHint(i: number) {
+    if (!challenge || hinted.includes(i) || !hintsUnlocked) return;
+    addClueLines(i);
+    if (done) return;
+    hinted = [...hinted, i];
+    if (!practice) saveProgress(n, { results: tries, done: false, hints: hinted });
   }
 
   function submit() {
@@ -150,9 +172,9 @@
     pendingPos = null;
     const finished = isFinished(tries, maxTries);
     if (!practice) {
-      saveProgress(n, { results: tries, done: finished });
+      saveProgress(n, { results: tries, done: finished, hints: hinted });
       const last = tries.at(-1);
-      if (finished && last) stats = recordCompletion(n, [last], triesScore(tries));
+      if (finished && last) stats = recordCompletion(n, [last], dailyScore(tries, hinted.length));
     }
   }
 
@@ -162,6 +184,7 @@
           challenge,
           results: tries,
           streak: practice ? 0 : stats.streak,
+          hints: hinted.length,
           url: `${location.origin}${location.pathname}`,
         })
       : '',
@@ -225,19 +248,24 @@
             <span>{clue.text}</span>
             <button
               class="draw"
-              disabled={drawn.includes(i)}
+              disabled={!hintsUnlocked || hinted.includes(i)}
+              title={hintsUnlocked
+                ? `Draw this clue for you (−${String(HINT_COST)} points, shown as 💡 when you share)`
+                : 'Hints unlock after your first try'}
               onclick={() => {
-                drawClue(i);
+                useHint(i);
               }}
             >
-              {drawn.includes(i) ? '✓ drawn' : '✏️ Draw'}
+              {hinted.includes(i) ? '💡 drawn' : hintsUnlocked ? '💡 Draw' : '🔒 Hint'}
             </button>
           </li>
         {/each}
       </ul>
       <p class="fineprint">
-        Directions are in degrees, measured clockwise from north. 1 nm is one minute of latitude on
-        the chart's side scale. You can also draw lines yourself with the pencil.
+        Draw the clues with the ✏️ pencil: start on a mark and drag. The pencil shows the direction
+        and length and snaps to whole degrees. Directions are clockwise from north; 1 nm is one
+        minute of latitude on the chart's side scale. Stuck? After your first try, 💡 Draw puts a
+        clue on the chart for −{HINT_COST} points.
       </p>
     </section>
 
@@ -284,8 +312,15 @@
         <div class="answer-row">
           <span class="try">Try {tries.length + 1} of {maxTries}</span>
           <span class="hint">
-            {pendingPos ? 'Tap again to move your mark.' : 'Tap the chart to mark the ship.'}
+            {pendingPos
+              ? 'Tap again to move your mark.'
+              : tool === 'point'
+                ? 'Tap the chart where the ship is.'
+                : 'Draw your lines, then mark the ship.'}
           </span>
+          {#if tool !== 'point'}
+            <button onclick={() => (tool = 'point')}>📍 Mark ship</button>
+          {/if}
           <button class="primary" disabled={!pendingPos} onclick={submit}>Check position</button>
         </div>
       {:else}
@@ -300,7 +335,12 @@
             {/if}
           </p>
           <p class="explain">{task.explanation}</p>
-          <p class="score">Score <strong>{score}</strong>/100</p>
+          <p class="score">
+            Score <strong>{score}</strong>/100
+            {#if hinted.length > 0}
+              <span>· 💡 {hinted.length} {hinted.length === 1 ? 'hint' : 'hints'}</span>
+            {/if}
+          </p>
           {#if !practice}
             <div class="stats">
               <div><strong>{stats.played}</strong><span>played</span></div>

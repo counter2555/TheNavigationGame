@@ -1,5 +1,5 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 46,
   "date": "2027-01-12",
   "engine": "0.1.0",
@@ -20,16 +20,18 @@
       "mark": "Skerrow Beacon",
       "bearing": 278,
       "text": "Skerrow Beacon bears 278°.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
-        },
-        "b": {
-          "lat": 47.54968348406743,
-          "lon": -13.924963534879907
+      "lines": [
+        {
+          "a": {
+            "lat": 47.566,
+            "lon": -14.097
+          },
+          "b": {
+            "lat": 47.54968348406743,
+            "lon": -13.924963534879907
+          }
         }
-      }
+      ]
     },
     {
       "kind": "bearing",
@@ -37,16 +39,18 @@
       "mark": "St Brannoc Spire",
       "bearing": 334,
       "text": "St Brannoc Spire bears 334°.",
-      "line": {
-        "a": {
-          "lat": 47.69,
-          "lon": -14.06
-        },
-        "b": {
-          "lat": 47.53024368147248,
-          "lon": -13.944423474093725
+      "lines": [
+        {
+          "a": {
+            "lat": 47.69,
+            "lon": -14.06
+          },
+          "b": {
+            "lat": 47.53024368147248,
+            "lon": -13.944423474093725
+          }
         }
-      }
+      ]
     },
     {
       "kind": "bearing",
@@ -54,16 +58,18 @@
       "mark": "Gull Haven Water Tower",
       "bearing": 13,
       "text": "Gull Haven Water Tower bears 013°.",
-      "line": {
-        "a": {
-          "lat": 47.65,
-          "lon": -13.93
-        },
-        "b": {
-          "lat": 47.52820742887865,
-          "lon": -13.97169078248416
+      "lines": [
+        {
+          "a": {
+            "lat": 47.65,
+            "lon": -13.93
+          },
+          "b": {
+            "lat": 47.52820742887865,
+            "lon": -13.97169078248416
+          }
         }
-      }
+      ]
     }
   ],
   "maxTries": 3,

@@ -11,6 +11,8 @@ const PREFIX = 'navgame:daily2:';
 export interface Progress {
   results: TaskResult[];
   done: boolean;
+  /** Clue indices drawn with the Draw hint. */
+  hints?: number[];
 }
 
 export interface Stats {

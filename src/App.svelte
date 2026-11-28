@@ -105,9 +105,19 @@
           <strong>find the ship on the chart.</strong>
         </p>
         <ul>
-          <li>Read the clues, for example “Lighthouse bears 045°”.</li>
-          <li>Tap <strong>✏️ Draw</strong> to put each clue on the chart as a line.</li>
-          <li>Where the lines meet or end, that's the ship. Tap the chart there.</li>
+          <li>
+            Read the clues: a bearing to a lighthouse, a course you sailed, the sun at noon, a star
+            sight.
+          </li>
+          <li>
+            Turn each clue into a line with the <strong>✏️ pencil</strong>: start on a mark and
+            drag. The pencil shows direction and distance.
+          </li>
+          <li>Where the lines meet or end, that's the ship. Tap <strong>📍 Mark ship</strong>.</li>
+          <li>
+            Stuck? After your first try, <strong>💡 Draw</strong> puts a clue on the chart for you. It
+            costs points and shows in your shared result.
+          </li>
           <li>
             You have <strong>3 tries</strong>. After a miss you see how far off you were and in
             which direction the ship is.

@@ -1,52 +1,117 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 57,
   "date": "2027-01-23",
   "engine": "0.1.0",
-  "template": "simple-bearings",
+  "template": "simple-stars",
   "seed": 1087473562,
   "difficulty": 3,
   "disciplines": [
-    "bearings"
+    "stars"
   ],
-  "title": "Two bearings in haze",
-  "regionId": "merrow-sound",
-  "briefing": "At 11:20 you look over the compass at the marks you can see. The ship lies somewhere on a line through each mark; where the lines cross, there you are.",
-  "knownPositions": [],
+  "title": "Three-star fix at twilight",
+  "regionId": "ocean-sheet",
+  "briefing": "Evening twilight in mid-ocean: no land, only stars and a sharp horizon. You have worked out three star sights against the assumed position (AP) on the chart. For each star, go from the AP along its azimuth for the intercept distance (the opposite way if it says “away”), then draw a line at right angles. Where the lines meet, there you are.",
+  "knownPositions": [
+    {
+      "label": "AP",
+      "pos": {
+        "lat": 44.916666666666664,
+        "lon": -30.95
+      },
+      "kind": "dr"
+    }
+  ],
   "clues": [
     {
-      "kind": "bearing",
-      "time": "11:20",
-      "mark": "Merrow Head Lt",
-      "bearing": 15,
-      "text": "Merrow Head Lt bears 015°.",
-      "line": {
-        "a": {
-          "lat": 47.678,
-          "lon": -14.15
+      "kind": "intercept",
+      "time": "19:40",
+      "body": "Sirius",
+      "azimuth": 295,
+      "interceptNm": -1.7,
+      "text": "Sirius: azimuth 295°, intercept 1.7 nm away.",
+      "lines": [
+        {
+          "a": {
+            "lat": 44.916666666666664,
+            "lon": -30.95
+          },
+          "b": {
+            "lat": 44.90469248258401,
+            "lon": -30.91374128573443
+          }
         },
-        "b": {
-          "lat": 47.51926537912193,
-          "lon": -14.213075185482495
+        {
+          "a": {
+            "lat": 44.98021813150373,
+            "lon": -30.863985182316014
+          },
+          "b": {
+            "lat": 44.82916683366429,
+            "lon": -30.963432062790474
+          }
         }
-      }
+      ]
     },
     {
-      "kind": "bearing",
-      "time": "11:20",
-      "mark": "Skerrow Beacon",
-      "bearing": 72,
-      "text": "Skerrow Beacon bears 072°.",
-      "line": {
-        "a": {
-          "lat": 47.566,
-          "lon": -14.097
+      "kind": "intercept",
+      "time": "19:40",
+      "body": "Vega",
+      "azimuth": 5,
+      "interceptNm": -1,
+      "text": "Vega: azimuth 005°, intercept 1.0 nm away.",
+      "lines": [
+        {
+          "a": {
+            "lat": 44.916666666666664,
+            "lon": -30.95
+          },
+          "b": {
+            "lat": 44.900063421698476,
+            "lon": -30.952051002969114
+          }
         },
-        "b": {
-          "lat": 47.53432294608727,
-          "lon": -14.241444402669373
+        {
+          "a": {
+            "lat": 44.892800443136174,
+            "lon": -30.834859975040445
+          },
+          "b": {
+            "lat": 44.90732640026078,
+            "lon": -31.069256835574322
+          }
         }
-      }
+      ]
+    },
+    {
+      "kind": "intercept",
+      "time": "19:40",
+      "body": "Antares",
+      "azimuth": 50,
+      "interceptNm": 0.5,
+      "text": "Antares: azimuth 050°, intercept 0.5 nm toward.",
+      "lines": [
+        {
+          "a": {
+            "lat": 44.916666666666664,
+            "lon": -30.95
+          },
+          "b": {
+            "lat": 44.922023230080725,
+            "lon": -30.940984761430457
+          }
+        },
+        {
+          "a": {
+            "lat": 44.85818619315414,
+            "lon": -30.865376383777374
+          },
+          "b": {
+            "lat": 44.985860267007304,
+            "lon": -31.016677197164398
+          }
+        }
+      ]
     }
   ],
   "maxTries": 3,
@@ -65,19 +130,20 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 11:20?",
+      "prompt": "Where is the ship at 19:40?",
       "truth": {
-        "lat": 47.54410243392922,
-        "lon": -14.207169828889892
+        "lat": 44.900455292966214,
+        "lon": -30.90965143190697
       },
-      "truthLabel": "Ship 11:20",
-      "tolerance": 0.25,
-      "explanation": "Two lines cross at one point, but with no third line there is nothing to check them against."
+      "truthLabel": "Ship 19:40",
+      "tolerance": 0.45,
+      "explanation": "Each star gives a line of position at right angles to its azimuth. Three lines make a small triangle; the ship is inside or close to it."
     }
   ],
   "solution": [
-    "Merrow Head Lt bears 015°. Draw a line from the mark on the opposite bearing, 195°.",
-    "Skerrow Beacon bears 072°. Draw a line from the mark on the opposite bearing, 252°.",
-    "The lines meet near 47°32.6'N 014°12.2'W. The ship was 0.16 nm from there."
+    "Sirius: from the AP, 1.7 nm towards 115°, then a line 025°/205°.",
+    "Vega: from the AP, 1.0 nm towards 185°, then a line 095°/275°.",
+    "Antares: from the AP, 0.5 nm towards 050°, then a line 140°/320°.",
+    "The lines meet near 44°53.9'N 030°55.0'W."
   ]
 }

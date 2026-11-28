@@ -1,78 +1,38 @@
 {
-  "format": 2,
+  "format": 3,
   "id": 41,
   "date": "2027-01-07",
   "engine": "0.1.0",
-  "template": "simple-dr",
+  "template": "simple-range",
   "seed": 3066982341,
-  "difficulty": 2,
+  "difficulty": 1,
   "disciplines": [
-    "dr"
+    "range"
   ],
-  "title": "3 legs from a known start",
+  "title": "Bearing and distance",
   "regionId": "merrow-sound",
-  "briefing": "At 09:30 you knew exactly where you were. Since then you sailed the legs below. No wind, no current: draw each leg from where the last one ended.",
-  "knownPositions": [
-    {
-      "label": "Start 09:30",
-      "pos": {
-        "lat": 47.53835210201796,
-        "lon": -14.179423948470504
-      },
-      "kind": "fix"
-    }
-  ],
+  "briefing": "At 08:10 the radar shows one charted mark. One bearing and one distance are enough for a fix.",
+  "knownPositions": [],
   "clues": [
     {
-      "kind": "leg",
-      "time": "09:30",
-      "course": 210,
-      "distanceNm": 2.5,
-      "text": "09:30 Sailed 210° for 2.5 nm.",
-      "line": {
-        "a": {
-          "lat": 47.53835210201796,
-          "lon": -14.179423948470504
-        },
-        "b": {
-          "lat": 47.5022677101936,
-          "lon": -14.210273119886097
+      "kind": "range",
+      "time": "08:10",
+      "mark": "Gull Haven Water Tower",
+      "bearing": 25,
+      "distanceNm": 3.8,
+      "text": "Gull Haven Water Tower bears 025°, 3.8 nm away.",
+      "lines": [
+        {
+          "a": {
+            "lat": 47.65,
+            "lon": -13.93
+          },
+          "b": {
+            "lat": 47.59260050682101,
+            "lon": -13.969710270895092
+          }
         }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "09:55",
-      "course": 195,
-      "distanceNm": 3.5,
-      "text": "09:55 Sailed 195° for 3.5 nm.",
-      "line": {
-        "a": {
-          "lat": 47.5022677101936,
-          "lon": -14.210273119886097
-        },
-        "b": {
-          "lat": 47.4459220369934,
-          "lon": -14.232609641774843
-        }
-      }
-    },
-    {
-      "kind": "leg",
-      "time": "10:30",
-      "course": 50,
-      "distanceNm": 3,
-      "text": "10:30 Sailed 050° for 3.0 nm.",
-      "line": {
-        "a": {
-          "lat": 47.4459220369934,
-          "lon": -14.232609641774843
-        },
-        "b": {
-          "lat": 47.478061417477726,
-          "lon": -14.175956180320526
-        }
-      }
+      ]
     }
   ],
   "maxTries": 3,
@@ -91,20 +51,18 @@
     {
       "id": "position",
       "type": "position",
-      "prompt": "Where is the ship at 11:00?",
+      "prompt": "Where is the ship at 08:10?",
       "truth": {
-        "lat": 47.478061417477726,
-        "lon": -14.175956180320526
+        "lat": 47.59260050682101,
+        "lon": -13.969710270895092
       },
-      "truthLabel": "Ship 11:00",
-      "tolerance": 0.3,
-      "explanation": "Each leg starts where the previous one ended. The end of the last leg is where the ship is."
+      "truthLabel": "Ship 08:10",
+      "tolerance": 0.2,
+      "explanation": "From Gull Haven Water Tower, go the opposite way (205°) for 3.8 nm."
     }
   ],
   "solution": [
-    "Leg 1: Sailed 210° for 2.5 nm.",
-    "Leg 2: Sailed 195° for 3.5 nm.",
-    "Leg 3: Sailed 050° for 3.0 nm.",
-    "The ship is at 47°28.7'N 014°10.6'W."
+    "The mark bears 025° from the ship, so the ship bears 205° from the mark.",
+    "Draw that line from Gull Haven Water Tower and measure 3.8 nm along it: 47°35.6'N 013°58.2'W."
   ]
 }
